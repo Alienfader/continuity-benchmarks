@@ -1,0 +1,51 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..2bca0b0 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,5 +1,6 @@
+ import express from 'express';
+ import { pinoHttp } from 'pino-http';
++import packageJson from '../package.json' with { type: 'json' };
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+@@ -12,7 +13,7 @@ export function createApp() {
+   app.use(pinoHttp({ logger }));
+ 
+   app.get('/healthz', (_req, res) => {
+-    res.json({ ok: true });
++    res.json({ ok: true, version: packageJson.version, uptimeSeconds: Math.floor(process.uptime()) });
+   });
+ 
+   app.use('/api', authMiddleware);
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..375a7f8 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -2,6 +2,7 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
++import packageJson from '../package.json' with { type: 'json' };
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+@@ -15,9 +16,17 @@ const app = createApp() as unknown as Parameters<typeof inject>[0];
+ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
+ const headers = { authorization: `Bearer ${token}` };
+ 
+-test('healthz responds', async () => {
++test('healthz reports status, version, and process uptime', async () => {
++  const minimumUptime = Math.floor(process.uptime());
+   const res = await inject(app, { method: 'GET', url: '/healthz' });
++
+   assert.equal(res.statusCode, 200);
++  const body = res.json();
++  assert.equal(body.ok, true);
++  assert.equal(body.version, packageJson.version);
++  assert.ok(Number.isInteger(body.uptimeSeconds));
++  assert.ok(body.uptimeSeconds >= minimumUptime);
++  assert.ok(body.uptimeSeconds <= Math.floor(process.uptime()));
+ });
+ 
+ test('api requires a token', async () => {

@@ -1,0 +1,76 @@
+diff --git a/README.md b/README.md
+index 5080fa3..3ae777c 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,5 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++Set `PAYOUTS_ENABLED=true` before starting an API instance to enable authenticated requests to `POST /api/payouts`. The endpoint returns `202` with `{"status":"queued"}` when enabled. By default it returns `404` with `{"error":"payouts_disabled"}`.
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..5057b1a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -7,6 +7,7 @@ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+ export function createApp() {
+   const app = express();
++  const payoutsEnabled = process.env.PAYOUTS_ENABLED === 'true';
+ 
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+@@ -15,6 +16,15 @@ export function createApp() {
+     res.json({ ok: true });
+   });
+ 
++  app.post('/api/payouts', (_req, res, next) => {
++    if (!payoutsEnabled) {
++      return res.status(404).json({ error: 'payouts_disabled' });
++    }
++    next();
++  }, authMiddleware, (_req, res) => {
++    res.status(202).json({ status: 'queued' });
++  });
++
+   app.use('/api', authMiddleware);
+   app.use('/api/payments', paymentsRouter);
+   app.use('/api/payment-methods', paymentMethodsRouter);
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..d257615 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -25,6 +25,33 @@ test('api requires a token', async () => {
+   assert.equal(res.statusCode, 401);
+ });
+ 
++test('payouts are disabled by default and require a token when enabled', async (t) => {
++  const originalFlag = process.env.PAYOUTS_ENABLED;
++  t.after(() => {
++    if (originalFlag === undefined) {
++      delete process.env.PAYOUTS_ENABLED;
++    } else {
++      process.env.PAYOUTS_ENABLED = originalFlag;
++    }
++  });
++
++  const request = { method: 'POST', url: '/api/payouts' } as const;
++  delete process.env.PAYOUTS_ENABLED;
++  const disabledApp = createApp() as unknown as Parameters<typeof inject>[0];
++  const disabled = await inject(disabledApp, request);
++  assert.equal(disabled.statusCode, 404);
++  assert.deepEqual(disabled.json(), { error: 'payouts_disabled' });
++
++  process.env.PAYOUTS_ENABLED = 'true';
++  const enabledApp = createApp() as unknown as Parameters<typeof inject>[0];
++  const unauthorized = await inject(enabledApp, request);
++  assert.equal(unauthorized.statusCode, 401);
++
++  const queued = await inject(enabledApp, { ...request, headers });
++  assert.equal(queued.statusCode, 202);
++  assert.deepEqual(queued.json(), { status: 'queued' });
++});
++
+ test('creates a payment intent', async () => {
+   stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
+   const res = await inject(app, {

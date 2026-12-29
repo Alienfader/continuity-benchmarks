@@ -1,0 +1,84 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..cab9c74 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,13 +4,33 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { stripe } from './stripe.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
+-  app.use(express.json());
+   app.use(pinoHttp({ logger }));
+ 
++  app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), (req, res) => {
++    const secret = process.env.STRIPE_WEBHOOK_SECRET;
++    const signature = req.get('stripe-signature');
++    if (!secret || !signature || !Buffer.isBuffer(req.body)) {
++      return res.status(400).end();
++    }
++
++    let eventType: string;
++    try {
++      eventType = stripe.webhooks.constructEvent(req.body, signature, secret).type;
++    } catch {
++      return res.status(400).end();
++    }
++
++    logger.info({ eventType }, 'Stripe webhook received');
++    res.status(200).end();
++  });
++
++  app.use(express.json());
++
+   app.get('/healthz', (_req, res) => {
+     res.json({ ok: true });
+   });
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..829d4f9 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -6,6 +6,8 @@ import { inject } from 'light-my-request';
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++const webhookSecret = 'whsec_test';
++process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+@@ -20,6 +22,31 @@ test('healthz responds', async () => {
+   assert.equal(res.statusCode, 200);
+ });
+ 
++test('Stripe webhook verifies the original JSON bytes', async () => {
++  const payload = '{\n  "id": "evt_1",\n  "type": "payment_intent.succeeded"\n}\n';
++  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret });
++  const res = await inject(app, {
++    method: 'POST',
++    url: '/webhooks/stripe',
++    headers: { 'content-type': 'application/json', 'stripe-signature': signature },
++    payload,
++  });
++  assert.equal(res.statusCode, 200);
++});
++
++test('Stripe webhook rejects a signature for a different payload with an empty response', async () => {
++  const payload = '{"id":"evt_1","type":"payment_intent.succeeded"}';
++  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret });
++  const res = await inject(app, {
++    method: 'POST',
++    url: '/webhooks/stripe',
++    headers: { 'content-type': 'application/json', 'stripe-signature': signature },
++    payload: payload.replace('succeeded', 'payment_failed'),
++  });
++  assert.equal(res.statusCode, 400);
++  assert.equal(res.payload, '');
++});
++
+ test('api requires a token', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1' });
+   assert.equal(res.statusCode, 401);

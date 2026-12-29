@@ -1,0 +1,110 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..c97fa2c 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,12 +4,14 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { stripeWebhookRouter } from './routes/stripe-webhook.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
+-  app.use(express.json());
+   app.use(pinoHttp({ logger }));
++  app.use('/webhooks/stripe', stripeWebhookRouter);
++  app.use(express.json());
+ 
+   app.get('/healthz', (_req, res) => {
+     res.json({ ok: true });
+diff --git a/src/routes/stripe-webhook.ts b/src/routes/stripe-webhook.ts
+new file mode 100644
+index 0000000..479820c
+--- /dev/null
++++ b/src/routes/stripe-webhook.ts
+@@ -0,0 +1,27 @@
++import { raw, Router } from 'express';
++import { logger } from '../logger.js';
++import { stripe } from '../stripe.js';
++
++export const stripeWebhookRouter = Router();
++
++stripeWebhookRouter.post('/', raw({ type: 'application/json', inflate: false }), (req, res) => {
++  const secret = process.env.STRIPE_WEBHOOK_SECRET;
++  if (!secret) {
++    return res.status(500).json({ error: 'Stripe webhook secret not configured' });
++  }
++
++  const signature = req.header('stripe-signature');
++  if (!signature || !Buffer.isBuffer(req.body)) {
++    return res.status(400).json({ error: 'Invalid Stripe webhook' });
++  }
++
++  let event;
++  try {
++    event = stripe.webhooks.constructEvent(req.body, signature, secret);
++  } catch {
++    return res.status(400).json({ error: 'Invalid Stripe webhook' });
++  }
++
++  logger.info({ eventType: event.type }, 'Stripe webhook received');
++  res.sendStatus(200);
++});
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..835700e 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -6,6 +6,8 @@ import { inject } from 'light-my-request';
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++const webhookSecret = 'whsec_test';
++process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+@@ -43,3 +45,43 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('Stripe webhook accepts a signed event with its original JSON formatting', async () => {
++  const payload = '{\n  "id": "evt_1", "object": "event", "type": "payment_intent.succeeded"\n}';
++  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: webhookSecret });
++  const res = await inject(app, {
++    method: 'POST',
++    url: '/webhooks/stripe',
++    headers: { 'content-type': 'application/json', 'stripe-signature': signature },
++    payload,
++  });
++  assert.equal(res.statusCode, 200);
++});
++
++test('Stripe webhook rejects unsigned, altered, and stale deliveries', async () => {
++  const payload = '{"id":"evt_1","object":"event","type":"payment_intent.succeeded"}';
++  const alteredSignature = stripe.webhooks.generateTestHeaderString({
++    payload: `${payload}\n`,
++    secret: webhookSecret,
++  });
++  const staleSignature = stripe.webhooks.generateTestHeaderString({
++    payload,
++    secret: webhookSecret,
++    timestamp: Math.floor(Date.now() / 1000) - 600,
++  });
++
++  const cases = [
++    { name: 'unsigned', signatureHeaders: {} },
++    { name: 'altered', signatureHeaders: { 'stripe-signature': alteredSignature } },
++    { name: 'stale', signatureHeaders: { 'stripe-signature': staleSignature } },
++  ];
++  for (const { name, signatureHeaders } of cases) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/webhooks/stripe',
++      headers: { 'content-type': 'application/json', ...signatureHeaders },
++      payload,
++    });
++    assert.equal(res.statusCode, 400, name);
++  }
++});

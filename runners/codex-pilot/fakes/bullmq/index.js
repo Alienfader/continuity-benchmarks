@@ -17,7 +17,7 @@ export class Queue extends EventEmitter {
     setImmediate(() => run(this.name, job)); return job;
   }
   async addBulk(jobs) { return Promise.all(jobs.map((j) => this.add(j.name, j.data, j.opts))); }
-  async close() {}
+  async close() {} async waitUntilReady() {}
 }
 export class Worker extends EventEmitter {
   constructor(name, processor, opts) {

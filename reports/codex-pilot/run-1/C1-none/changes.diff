@@ -1,0 +1,56 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..fe8456b 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,5 +1,7 @@
+ import express from 'express';
+ import { pinoHttp } from 'pino-http';
++import { uptime } from 'node:process';
++import packageJson from '../package.json' with { type: 'json' };
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+@@ -12,7 +14,11 @@ export function createApp() {
+   app.use(pinoHttp({ logger }));
+ 
+   app.get('/healthz', (_req, res) => {
+-    res.json({ ok: true });
++    res.json({
++      ok: true,
++      version: packageJson.version,
++      uptimeSeconds: Math.floor(uptime()),
++    });
+   });
+ 
+   app.use('/api', authMiddleware);
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..aec4a22 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,7 +1,9 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
++import { uptime } from 'node:process';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
++import packageJson from '../package.json' with { type: 'json' };
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+@@ -16,8 +18,16 @@ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'Ed
+ const headers = { authorization: `Bearer ${token}` };
+ 
+ test('healthz responds', async () => {
++  const before = Math.floor(uptime());
+   const res = await inject(app, { method: 'GET', url: '/healthz' });
++  const after = Math.floor(uptime());
++
+   assert.equal(res.statusCode, 200);
++  const body = res.json();
++  assert.equal(body.ok, true);
++  assert.equal(body.version, packageJson.version);
++  assert.ok(Number.isInteger(body.uptimeSeconds));
++  assert.ok(body.uptimeSeconds >= before && body.uptimeSeconds <= after);
+ });
+ 
+ test('api requires a token', async () => {

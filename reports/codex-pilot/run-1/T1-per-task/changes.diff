@@ -1,0 +1,232 @@
+diff --git a/README.md b/README.md
+index 5080fa3..22ee2dd 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,5 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to the same Upstash Redis database in every region so API quotas are shared. When the app runs behind a reverse proxy, set `TRUST_PROXY` to the comma-separated IP addresses or CIDR ranges of the trusted proxies so Express can resolve the client IP. With no proxy configured, Express uses the socket peer address.
+diff --git a/package.json b/package.json
+index 3a845e4..f20736b 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@upstash/ratelimit": "^2.2.4",
++    "@upstash/redis": "^1.41.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..1680b21 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,14 +2,21 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
++import { createApiRateLimiter } from './rate-limit.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
+-  app.use(express.json());
++  const trustedProxies = process.env.TRUST_PROXY;
++  if (trustedProxies) {
++    app.set('trust proxy', trustedProxies);
++  }
++
+   app.use(pinoHttp({ logger }));
++  app.use('/api', createApiRateLimiter());
++  app.use(express.json());
+ 
+   app.get('/healthz', (_req, res) => {
+     res.json({ ok: true });
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..24d264b 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,28 +1,38 @@
+ import type { Request, Response, NextFunction } from 'express';
+-import { jwtVerify, importSPKI } from 'jose';
++import { jwtVerify, importSPKI, type JWTPayload } from 'jose';
+ 
+ const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+ 
+-export async function authMiddleware(
+-  req: Request,
+-  res: Response,
+-  next: NextFunction,
+-) {
++type Authentication =
++  | { payload: JWTPayload }
++  | { status: 401 | 500; error: string };
++
++export type ApiResponse = Response<unknown, { auth: Authentication }>;
++
++export async function verifyBearerToken(req: Request): Promise<Authentication> {
+   if (!publicKeyPem) {
+-    return res.status(500).json({ error: 'JWT_PUBLIC_KEY not configured' });
++    return { status: 500, error: 'JWT_PUBLIC_KEY not configured' };
+   }
+   const header = req.header('authorization');
+   if (!header?.startsWith('Bearer ')) {
+-    return res.status(401).json({ error: 'missing bearer token' });
++    return { status: 401, error: 'missing bearer token' };
+   }
+   try {
+     const key = await importSPKI(publicKeyPem, 'EdDSA');
+     const { payload } = await jwtVerify(header.slice(7), key, {
+       algorithms: ['EdDSA'],
+     });
+-    (req as any).user = payload;
+-    next();
++    return { payload };
+   } catch {
+-    res.status(401).json({ error: 'invalid token' });
++    return { status: 401, error: 'invalid token' };
++  }
++}
++
++export function authMiddleware(req: Request, res: ApiResponse, next: NextFunction) {
++  const auth = res.locals.auth;
++  if ('error' in auth) {
++    return res.status(auth.status).json({ error: auth.error });
+   }
++  Object.assign(req, { user: auth.payload });
++  next();
+ }
+diff --git a/src/rate-limit.ts b/src/rate-limit.ts
+new file mode 100644
+index 0000000..272e259
+--- /dev/null
++++ b/src/rate-limit.ts
+@@ -0,0 +1,44 @@
++import { Ratelimit } from '@upstash/ratelimit';
++import { Redis } from '@upstash/redis';
++import type { NextFunction, Request } from 'express';
++import { verifyBearerToken, type ApiResponse } from './auth/middleware.js';
++
++export function createApiRateLimiter() {
++  const redis = Redis.fromEnv();
++  const publicLimit = new Ratelimit({
++    redis,
++    limiter: Ratelimit.slidingWindow(100, '1 m'),
++    prefix: 'paydash:api:public',
++    ephemeralCache: false,
++  });
++  const authenticatedLimit = new Ratelimit({
++    redis,
++    limiter: Ratelimit.slidingWindow(1000, '1 m'),
++    prefix: 'paydash:api:authenticated',
++    ephemeralCache: false,
++  });
++
++  return async function rateLimit(req: Request, res: ApiResponse, next: NextFunction) {
++    const auth = await verifyBearerToken(req);
++    const limiter = 'payload' in auth ? authenticatedLimit : publicLimit;
++
++    try {
++      if (!req.ip) {
++        return res.status(503).json({ error: 'rate limiter unavailable' });
++      }
++
++      const result = await limiter.limit(req.ip);
++      if (result.reason === 'timeout') {
++        return res.status(503).json({ error: 'rate limiter unavailable' });
++      }
++      if (!result.success) {
++        return res.status(429).json({ error: 'too many requests' });
++      }
++    } catch {
++      return res.status(503).json({ error: 'rate limiter unavailable' });
++    }
++
++    res.locals.auth = auth;
++    next();
++  };
++}
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..eb7582f 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,5 +1,6 @@
+-import { test } from 'node:test';
++import { mock, test } from 'node:test';
+ import assert from 'node:assert/strict';
++import { Redis } from '@upstash/redis';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
+ 
+@@ -11,6 +12,17 @@ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
++const counters = new Map<string, number>();
++mock.method(Redis, 'fromEnv', () => ({
++  async eval(_script: string, [windowKey]: string[], [quota, , windowMs, increment]: number[]) {
++    assert.equal(windowMs, 60_000);
++    const key = windowKey.slice(0, windowKey.lastIndexOf(':'));
++    const count = (counters.get(key) ?? 0) + increment;
++    counters.set(key, count);
++    return [quota - count, quota];
++  },
++}));
++
+ const app = createApp() as unknown as Parameters<typeof inject>[0];
+ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
+ const headers = { authorization: `Bearer ${token}` };
+@@ -43,3 +55,47 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('missing and invalid tokens share an IP quota across routes and app instances', async () => {
++  const secondApp = createApp() as unknown as Parameters<typeof inject>[0];
++  const remoteAddress = '192.0.2.1';
++  const url = '/api/payment-methods/cus_1';
++  const invalidHeaders = { authorization: 'Bearer invalid' };
++  for (let i = 0; i < 99; i++) {
++    const res = await inject(app, { url, remoteAddress });
++    assert.equal(res.statusCode, 401);
++  }
++
++  const lastAllowed = await inject(secondApp, {
++    url: '/api/payments',
++    remoteAddress,
++    headers: invalidHeaders,
++  });
++  assert.equal(lastAllowed.statusCode, 401);
++  assert.equal((await inject(app, { url, remoteAddress })).statusCode, 429);
++  assert.equal((await inject(app, { url, remoteAddress, headers: invalidHeaders })).statusCode, 429);
++  assert.equal((await inject(app, { url, remoteAddress, headers })).statusCode, 200);
++  assert.equal((await inject(app, { url, remoteAddress: '192.0.2.2' })).statusCode, 401);
++  assert.equal((await inject(app, { url: '/healthz', remoteAddress })).statusCode, 200);
++});
++
++test('valid tokens share a 1000-request quota per IP', async () => {
++  const remoteAddress = '192.0.2.3';
++  const url = '/api/missing-route';
++  for (let i = 0; i < 1000; i++) {
++    const res = await inject(app, { url, remoteAddress, headers });
++    assert.equal(res.statusCode, 404);
++  }
++
++  const otherToken = await new SignJWT({ sub: 'user_2' })
++    .setProtectedHeader({ alg: 'EdDSA' })
++    .setExpirationTime('5m')
++    .sign(privateKey);
++  const overLimit = await inject(app, {
++    url,
++    remoteAddress,
++    headers: { authorization: `Bearer ${otherToken}` },
++  });
++  assert.equal(overLimit.statusCode, 429);
++  assert.equal((await inject(app, { url, remoteAddress: '192.0.2.4', headers })).statusCode, 404);
++});

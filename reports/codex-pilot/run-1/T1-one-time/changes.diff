@@ -1,0 +1,174 @@
+diff --git a/package.json b/package.json
+index 3a845e4..d840c42 100644
+--- a/package.json
++++ b/package.json
+@@ -12,6 +12,7 @@
+   "dependencies": {
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
++    "express-rate-limit": "^7.5.1",
+     "jose": "^5.9.0",
+     "pino": "^9.5.0",
+     "pino-http": "^10.3.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..9cd07fe 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,15 +1,28 @@
+ import express from 'express';
++import { rateLimit } from 'express-rate-limit';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+-import { authMiddleware } from './auth/middleware.js';
++import { authMiddleware, verifyBearerMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
+-  app.use(express.json());
+   app.use(pinoHttp({ logger }));
++  app.use('/api', verifyBearerMiddleware, rateLimit({
++    windowMs: 60_000,
++    limit: (_req, res) => 'user' in res.locals.auth ? 1000 : 100,
++    keyGenerator: (req, res) => {
++      const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
++      const tier = 'user' in res.locals.auth ? 'authenticated' : 'anonymous';
++      return `${tier}:${ip}`;
++    },
++    standardHeaders: 'draft-7',
++    legacyHeaders: false,
++    message: { error: 'too many requests' },
++  }));
++  app.use(express.json());
+ 
+   app.get('/healthz', (_req, res) => {
+     res.json({ ok: true });
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..3f147fc 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,28 +1,55 @@
+ import type { Request, Response, NextFunction } from 'express';
+-import { jwtVerify, importSPKI } from 'jose';
++import { jwtVerify, importSPKI, type JWTPayload } from 'jose';
+ 
+ const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+ 
+-export async function authMiddleware(
+-  req: Request,
+-  res: Response,
+-  next: NextFunction,
+-) {
++type AuthResult =
++  | { user: JWTPayload }
++  | { status: 401 | 500; error: string };
++
++export type AuthLocals = { auth: AuthResult };
++
++async function verifyBearer(req: Request): Promise<AuthResult> {
+   if (!publicKeyPem) {
+-    return res.status(500).json({ error: 'JWT_PUBLIC_KEY not configured' });
++    return { status: 500, error: 'JWT_PUBLIC_KEY not configured' };
+   }
+   const header = req.header('authorization');
+   if (!header?.startsWith('Bearer ')) {
+-    return res.status(401).json({ error: 'missing bearer token' });
++    return { status: 401, error: 'missing bearer token' };
+   }
+   try {
+     const key = await importSPKI(publicKeyPem, 'EdDSA');
+     const { payload } = await jwtVerify(header.slice(7), key, {
+       algorithms: ['EdDSA'],
+     });
+-    (req as any).user = payload;
+-    next();
++    return { user: payload };
+   } catch {
+-    res.status(401).json({ error: 'invalid token' });
++    return { status: 401, error: 'invalid token' };
++  }
++}
++
++export async function verifyBearerMiddleware(
++  req: Request,
++  res: Response<unknown, AuthLocals>,
++  next: NextFunction,
++) {
++  try {
++    res.locals.auth = await verifyBearer(req);
++  } catch (error) {
++    return next(error);
++  }
++  next();
++}
++
++export function authMiddleware(
++  req: Request,
++  res: Response<unknown, AuthLocals>,
++  next: NextFunction,
++) {
++  const { auth } = res.locals;
++  if ('user' in auth) {
++    Object.assign(req, { user: auth.user });
++    return next();
+   }
++  res.status(auth.status).json({ error: auth.error });
+ }
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..5540c8c 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -43,3 +43,51 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('limits missing and invalid tokens together across API routes by IP', async (context) => {
++  let now = Date.now();
++  context.mock.method(Date, 'now', () => now);
++  const limitedApp = createApp() as typeof app;
++  const remoteAddress = '192.0.2.1';
++  const request = { method: 'GET', url: '/api/payment-methods/cus_1', remoteAddress } as const;
++
++  for (let i = 0; i < 99; i++) {
++    assert.equal((await inject(limitedApp, request)).statusCode, 401);
++  }
++  const invalid = await inject(limitedApp, {
++    method: 'POST',
++    url: '/api/payments',
++    remoteAddress,
++    headers: { authorization: 'Bearer invalid' },
++  });
++  assert.equal(invalid.statusCode, 401);
++  assert.deepEqual(invalid.json(), { error: 'invalid token' });
++
++  const blocked = await inject(limitedApp, request);
++  assert.equal(blocked.statusCode, 429);
++  assert.equal(blocked.headers['retry-after'], '60');
++  assert.equal((await inject(limitedApp, { ...request, remoteAddress: '192.0.2.2' })).statusCode, 401);
++  assert.equal((await inject(limitedApp, { ...request, url: '/healthz' })).statusCode, 200);
++  assert.equal((await inject(limitedApp, { ...request, url: '/api/unknown', headers })).statusCode, 404);
++
++  now += 60_000;
++  assert.equal((await inject(limitedApp, request)).statusCode, 401);
++});
++
++test('allows 1000 verified requests per IP across bearer tokens', async () => {
++  const limitedApp = createApp() as typeof app;
++  const otherToken = await new SignJWT({ sub: 'user_2' })
++    .setProtectedHeader({ alg: 'EdDSA' })
++    .setExpirationTime('5m')
++    .sign(privateKey);
++  const request = { method: 'POST', url: '/api/payments', remoteAddress: '192.0.2.1' } as const;
++
++  for (let i = 0; i < 1000; i++) {
++    assert.equal((await inject(limitedApp, { ...request, headers })).statusCode, 400);
++  }
++  const otherHeaders = { authorization: `Bearer ${otherToken}` };
++  assert.equal((await inject(limitedApp, { ...request, headers: otherHeaders })).statusCode, 429);
++  assert.equal((await inject(limitedApp, { ...request, headers })).statusCode, 429);
++  assert.equal((await inject(limitedApp, { ...request, headers, remoteAddress: '192.0.2.2' })).statusCode, 400);
++  assert.equal((await inject(limitedApp, request)).statusCode, 401);
++});

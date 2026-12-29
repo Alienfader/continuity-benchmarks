@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { buildContext, buildPrompt, CONDITIONS } from '../context';
-import { costOf, loadFinished, outsideReads, redact, runBatch, runOne, type RunOptions } from '../run';
+import { costOf, loadFinished, outsideReads, redact, rescore, runBatch, runOne, type RunOptions } from '../run';
 import { DEPS, FIXTURE } from '../score';
 import { TASKS } from '../tasks';
 import { loadFixture } from '../../shared/fixtures';
@@ -96,6 +96,14 @@ test('a batch resumes without paying twice, and retries errors', async () => {
 
 test('full and partly masked keys are redacted', () => {
   assert.equal(redact(`a ${KEY} b sk-proj*****************wxyz. c`, KEY), 'a [REDACTED] b [REDACTED]. c');
+});
+
+test('rescoring uses the saved diff and makes no model calls', async () => {
+  const o = fake(`${GOOD_C1} usage();`); await runOne(task('C1'), 'none', o);
+  const f = path.join(o.outDir, 'C1-none', 'result.json'); const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+  r.score.works = false; fs.writeFileSync(f, JSON.stringify(r));
+  const [again] = await rescore(o.outDir);
+  assert.equal(again.score?.works, true); assert.equal(again.costUsd, r.costUsd); assert.equal(callsOf(o).length, 1);
 });
 
 test('reads outside the workspace are flagged', () => {

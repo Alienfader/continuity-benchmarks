@@ -1,0 +1,22 @@
+diff --git a/src/db/schema.ts b/src/db/schema.ts
+index 0fe8510..f596c3e 100644
+--- a/src/db/schema.ts
++++ b/src/db/schema.ts
+@@ -1,4 +1,4 @@
+-import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
++import { integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+ 
+ export const customers = pgTable('customers', {
+   id: text('id').primaryKey(),
+@@ -12,3 +12,11 @@ export const paymentMethods = pgTable('payment_methods', {
+   brand: text('brand').notNull(),
+   last4: text('last4').notNull(),
+ });
++
++export const refunds = pgTable('refunds', {
++  id: text('id').primaryKey(),
++  paymentIntentId: text('payment_intent_id').notNull(),
++  amountCents: integer('amount_cents').notNull(),
++  reason: text('reason'),
++  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
++});

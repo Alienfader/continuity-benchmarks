@@ -1,0 +1,32 @@
+{
+  "task": "T5",
+  "condition": "none",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [],
+  "hasTarget": false,
+  "filesChanged": [
+    "src/app.ts",
+    "src/receipt-worker.ts",
+    "src/routes/payments.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 75583,
+    "cached": 60654,
+    "cacheWrite": 14911,
+    "output": 2416
+  },
+  "costUsd": 0.0675389,
+  "seconds": 42.883,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "queue is not BullMQ"
+    ]
+  }
+}

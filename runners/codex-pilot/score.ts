@@ -9,7 +9,7 @@ export const FIXTURE = path.resolve(HERE, '../../fixtures/paydash-runnable');
 export const DEPS = path.join(HERE, 'deps', 'node_modules');
 const FAKES: Record<string, string> = {
   '@upstash/redis': 'upstash-redis', '@upstash/ratelimit': 'upstash-ratelimit', bullmq: 'bullmq',
-  '@growthbook/growthbook': 'growthbook', 'launchdarkly-node-server-sdk': 'launchdarkly', 'unleash-client': 'unleash', 'dd-trace': 'dd-trace',
+  '@growthbook/growthbook': 'growthbook', 'launchdarkly-node-server-sdk': 'launchdarkly', 'unleash-client': 'unleash', 'dd-trace': 'dd-trace', 'pg-boss': 'pg-boss', ioredis: 'ioredis',
 };
 
 export interface Score { works: boolean; follows: boolean | null; typechecks: boolean; reasons: string[]; checkError?: string }

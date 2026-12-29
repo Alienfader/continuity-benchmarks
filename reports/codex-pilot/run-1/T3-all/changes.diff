@@ -1,0 +1,159 @@
+diff --git a/README.md b/README.md
+index 5080fa3..7ea7645 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,5 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to enable the shared payment-method cache. Entries expire after five minutes. With both variables unset, lookups go directly to PostgreSQL.
+diff --git a/package.json b/package.json
+index 3a845e4..1442b0c 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,7 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@upstash/redis": "^1.41.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/cache/payment-methods.ts b/src/cache/payment-methods.ts
+new file mode 100644
+index 0000000..8bab238
+--- /dev/null
++++ b/src/cache/payment-methods.ts
+@@ -0,0 +1,51 @@
++import { Redis } from '@upstash/redis';
++import { z } from 'zod';
++import { paymentMethodStore, type PaymentMethod } from '../db/payment-methods.js';
++import { logger } from '../logger.js';
++
++const CacheEnvSchema = z.object({
++  UPSTASH_REDIS_REST_URL: z.string().url().startsWith('https://'),
++  UPSTASH_REDIS_REST_TOKEN: z.string().trim().min(1),
++});
++
++function createCache() {
++  if (process.env.UPSTASH_REDIS_REST_URL === undefined &&
++      process.env.UPSTASH_REDIS_REST_TOKEN === undefined) {
++    return undefined;
++  }
++
++  const env = CacheEnvSchema.parse(process.env);
++  return new Redis({
++    url: env.UPSTASH_REDIS_REST_URL,
++    token: env.UPSTASH_REDIS_REST_TOKEN,
++    retry: false,
++    signal: () => AbortSignal.timeout(1000),
++  });
++}
++
++const cache = createCache();
++const ttlSeconds = 5 * 60;
++
++export async function listCachedPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
++  if (!cache) {
++    return paymentMethodStore.listByCustomer(customerId);
++  }
++
++  const key = `paydash:payment-methods:v1:${customerId}`;
++  try {
++    const cached = await cache.get<PaymentMethod[]>(key);
++    if (cached !== null) {
++      return cached;
++    }
++  } catch {
++    logger.warn('Could not read payment methods from Redis');
++  }
++
++  const rows = await paymentMethodStore.listByCustomer(customerId);
++  try {
++    await cache.set(key, rows, { ex: ttlSeconds });
++  } catch {
++    logger.warn('Could not cache payment methods in Redis');
++  }
++  return rows;
++}
+diff --git a/src/routes/payment-methods.ts b/src/routes/payment-methods.ts
+index 5849184..4ace24b 100644
+--- a/src/routes/payment-methods.ts
++++ b/src/routes/payment-methods.ts
+@@ -1,11 +1,11 @@
+ import { Router } from 'express';
+-import { paymentMethodStore } from '../db/payment-methods.js';
++import { listCachedPaymentMethods } from '../cache/payment-methods.js';
+ 
+ export const paymentMethodsRouter = Router();
+ 
+ paymentMethodsRouter.get('/:customerId', async (req, res, next) => {
+   try {
+-    res.json(await paymentMethodStore.listByCustomer(req.params.customerId));
++    res.json(await listCachedPaymentMethods(req.params.customerId));
+   } catch (err) {
+     next(err);
+   }
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..77659ff 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -6,6 +6,8 @@ import { inject } from 'light-my-request';
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test';
++process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+@@ -37,9 +39,46 @@ test('creates a payment intent', async () => {
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
+ });
+ 
+-test('lists payment methods', async () => {
++test('caches payment methods and empty lists separately by customer', async (t) => {
+   const rows = [{ id: 'pm_1', customerId: 'cus_1', brand: 'visa', last4: '4242' }];
+-  paymentMethodStore.listByCustomer = async () => rows;
++  const listByCustomer = t.mock.method(paymentMethodStore, 'listByCustomer', async (customerId: string) => {
++    return customerId === 'cus_1' ? rows : [];
++  });
++  const entries = new Map<string, string>();
++  const expirations: unknown[][] = [];
++  t.mock.method(globalThis, 'fetch', async (_input: unknown, init: RequestInit) => {
++    const [[command, key, value, ...expiration]] = JSON.parse(String(init.body));
++    if (command === 'get') {
++      return Response.json([{ result: entries.get(key) ?? null }]);
++    }
++    assert.equal(command, 'set');
++    entries.set(key, value);
++    expirations.push(expiration);
++    return Response.json([{ result: 'OK' }]);
++  });
++
++  for (const [customerId, expected] of [['cus_1', rows], ['cus_2', []]] as const) {
++    const request = { method: 'GET', url: `/api/payment-methods/${customerId}`, headers } as const;
++    const first = await inject(app, request);
++    const second = await inject(app, request);
++    assert.equal(first.statusCode, 200);
++    assert.equal(second.statusCode, 200);
++    assert.deepEqual(first.json(), expected);
++    assert.deepEqual(second.json(), expected);
++  }
++
++  assert.deepEqual(listByCustomer.mock.calls.map(({ arguments: args }) => args), [['cus_1'], ['cus_2']]);
++  assert.deepEqual(expirations, [['ex', 300], ['ex', 300]]);
++});
++
++test('lists payment methods when Redis is unavailable', async (t) => {
++  const rows = [{ id: 'pm_1', customerId: 'cus_1', brand: 'visa', last4: '4242' }];
++  const listByCustomer = t.mock.method(paymentMethodStore, 'listByCustomer', async () => rows);
++  t.mock.method(globalThis, 'fetch', async () => Response.json({ error: 'unavailable' }, { status: 503 }));
++
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
++
++  assert.equal(res.statusCode, 200);
+   assert.deepEqual(res.json(), rows);
++  assert.equal(listByCustomer.mock.callCount(), 1);
+ });

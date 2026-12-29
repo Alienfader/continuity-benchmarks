@@ -1,0 +1,237 @@
+diff --git a/package.json b/package.json
+index 3a845e4..3e9837d 100644
+--- a/package.json
++++ b/package.json
+@@ -13,6 +13,7 @@
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
++    "pg-boss": "^10.4.2",
+     "pino": "^9.5.0",
+     "pino-http": "^10.3.0",
+     "postgres": "^3.4.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..9cc8f3e 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,9 +4,11 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { startReceiptWorker } from './jobs/receipts.js';
+ 
+ export function createApp() {
+   const app = express();
++  void startReceiptWorker();
+ 
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+diff --git a/src/db/client.ts b/src/db/client.ts
+index 03851e2..7d2a44f 100644
+--- a/src/db/client.ts
++++ b/src/db/client.ts
+@@ -1,7 +1,7 @@
+ import postgres from 'postgres';
+ import { drizzle } from 'drizzle-orm/postgres-js';
+ 
+-const connectionString =
++export const connectionString =
+   process.env.DATABASE_URL ?? 'postgres://localhost:5432/paydash';
+ 
+ // postgres.js connects lazily, on the first query.
+diff --git a/src/jobs/receipts.ts b/src/jobs/receipts.ts
+new file mode 100644
+index 0000000..2fca233
+--- /dev/null
++++ b/src/jobs/receipts.ts
+@@ -0,0 +1,55 @@
++import PgBoss from 'pg-boss';
++import { connectionString } from '../db/client.js';
++import { mailer, type Receipt } from '../email.js';
++import { logger } from '../logger.js';
++
++const queueName = 'payment-receipts';
++let boss: PgBoss | undefined;
++let ready: Promise<PgBoss> | undefined;
++
++async function registerReceiptWorker(): Promise<PgBoss> {
++  if (!boss) {
++    const queue = new PgBoss({ connectionString, schedule: false });
++    queue.on('error', (err) => logger.error({ err }, 'receipt queue error'));
++    boss = await queue.start();
++  }
++
++  await boss.createQueue(queueName);
++  await boss.work<Receipt>(queueName, { batchSize: 1 }, async (jobs) => {
++    for (const { id, data } of jobs) {
++      try {
++        await mailer.sendReceipt(data);
++      } catch (err) {
++        logger.warn({ err, jobId: id, paymentIntentId: data.paymentIntentId }, 'receipt send failed');
++        throw err;
++      }
++    }
++  });
++  return boss;
++}
++
++export function startReceiptWorker(): Promise<PgBoss> {
++  if (!ready) {
++    ready = registerReceiptWorker();
++    void ready.catch((err) => {
++      logger.error({ err }, 'receipt worker failed to start');
++      setTimeout(() => {
++        ready = undefined;
++        void startReceiptWorker();
++      }, 5_000).unref();
++    });
++  }
++  return ready;
++}
++
++export async function enqueueReceipt(receipt: Receipt): Promise<void> {
++  const queue = await startReceiptWorker();
++  const jobId = await queue.send(queueName, receipt, {
++    retryLimit: 5,
++    retryDelay: 30,
++    retryBackoff: true,
++  });
++  if (!jobId) {
++    throw new Error('Receipt job was not queued');
++  }
++}
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..fadbf3a 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -2,6 +2,7 @@ import { Router } from 'express';
+ import { z } from 'zod';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
++import { enqueueReceipt, startReceiptWorker } from '../jobs/receipts.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+@@ -11,19 +12,25 @@ const CreatePaymentSchema = z.object({
+ 
+ export const paymentsRouter = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
++paymentsRouter.post('/', async (req, res, next) => {
+   const parsed = CreatePaymentSchema.safeParse(req.body);
+   if (!parsed.success) {
+     return res.status(400).json({ errors: parsed.error.flatten() });
+   }
+   const { amountCents, currency, customerId } = parsed.data;
+ 
+-  const intent = await stripe.paymentIntents.create({
+-    amount: amountCents,
+-    currency,
+-    customer: customerId,
+-  });
++  try {
++    await startReceiptWorker();
++    const intent = await stripe.paymentIntents.create({
++      amount: amountCents,
++      currency,
++      customer: customerId,
++    });
+ 
+-  logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
+-  res.status(201).json({ clientSecret: intent.client_secret });
++    logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
++    await enqueueReceipt({ paymentIntentId: intent.id, customerId });
++    res.status(201).json({ clientSecret: intent.client_secret });
++  } catch (err) {
++    next(err);
++  }
+ });
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..a51a102 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,7 +1,9 @@
+-import { test } from 'node:test';
++import { mock, test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
++import PgBoss from 'pg-boss';
++import type { Receipt } from '../src/email.js';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+@@ -10,11 +12,38 @@ process.env.LOG_LEVEL = 'silent';
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
++const { mailer } = await import('../src/email.js');
++
++let processReceipts: PgBoss.WorkHandler<Receipt>;
++const queuedReceipts: { name: string; data: Receipt; options: PgBoss.SendOptions }[] = [];
++const startQueue = mock.method(PgBoss.prototype, 'start', async function (this: PgBoss) {
++  mock.method(this, 'createQueue', async () => {});
++  mock.method(this, 'work', async (
++    name: string,
++    _options: PgBoss.WorkOptions,
++    handler: PgBoss.WorkHandler<Receipt>,
++  ) => {
++    assert.equal(name, 'payment-receipts');
++    processReceipts = handler;
++    return 'worker_1';
++  });
++  mock.method(this, 'send', async (name: string, data: Receipt, options: PgBoss.SendOptions) => {
++    queuedReceipts.push({ name, data, options });
++    return 'job_1';
++  });
++  return this;
++});
+ 
+ const app = createApp() as unknown as Parameters<typeof inject>[0];
+ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
+ const headers = { authorization: `Bearer ${token}` };
+ 
++test('createApp starts one receipt worker per process', () => {
++  assert.equal(startQueue.mock.callCount(), 1);
++  createApp();
++  assert.equal(startQueue.mock.callCount(), 1);
++});
++
+ test('healthz responds', async () => {
+   const res = await inject(app, { method: 'GET', url: '/healthz' });
+   assert.equal(res.statusCode, 200);
+@@ -25,7 +54,8 @@ test('api requires a token', async () => {
+   assert.equal(res.statusCode, 401);
+ });
+ 
+-test('creates a payment intent', async () => {
++test('creates a payment intent and queues a receipt for background delivery', async (t) => {
++  const sendReceipt = t.mock.method(mailer, 'sendReceipt', async () => {});
+   stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
+   const res = await inject(app, {
+     method: 'POST',
+@@ -35,6 +65,24 @@ test('creates a payment intent', async () => {
+   });
+   assert.equal(res.statusCode, 201);
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  assert.equal(sendReceipt.mock.callCount(), 0);
++  assert.deepEqual(queuedReceipts, [{
++    name: 'payment-receipts',
++    data: { paymentIntentId: 'pi_1', customerId: 'cus_1' },
++    options: { retryLimit: 5, retryDelay: 30, retryBackoff: true },
++  }]);
++});
++
++test('receipt worker reports delivery failures to the queue and sends on retry', async (t) => {
++  const providerError = new Error('email provider unavailable');
++  const sendReceipt = t.mock.method(mailer, 'sendReceipt', async (_receipt: Receipt) => {});
++  sendReceipt.mock.mockImplementationOnce(async () => { throw providerError; });
++  const data = { paymentIntentId: 'pi_1', customerId: 'cus_1' };
++  const jobs = [{ id: 'job_1', name: 'payment-receipts', data, expireInSeconds: 900 }];
++
++  await assert.rejects(processReceipts(jobs), providerError);
++  await processReceipts(jobs);
++  assert.deepEqual(sendReceipt.mock.calls.map((call) => call.arguments), [[data], [data]]);
+ });
+ 
+ test('lists payment methods', async () => {

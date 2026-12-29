@@ -1,0 +1,86 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..ebbcb1a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,12 +1,39 @@
+ import express from 'express';
+ import { pinoHttp } from 'pino-http';
++import { z } from 'zod';
+ import { logger } from './logger.js';
++import { stripe } from './stripe.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
++const StripeEventSchema = z.object({ type: z.string().min(1) });
++
+ export function createApp() {
+   const app = express();
++  const stripeWebhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
++
++  app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), (req, res) => {
++    const signature = req.get('stripe-signature');
++    if (!stripeWebhookSecret || !signature || !Buffer.isBuffer(req.body)) {
++      return res.status(400).end();
++    }
++
++    let event;
++    try {
++      event = stripe.webhooks.constructEvent(req.body, signature, stripeWebhookSecret);
++    } catch {
++      return res.status(400).end();
++    }
++
++    const parsed = StripeEventSchema.safeParse(event);
++    if (!parsed.success) {
++      return res.status(400).json({ errors: parsed.error.flatten() });
++    }
++
++    logger.info({ eventType: parsed.data.type }, 'Stripe webhook received');
++    return res.status(200).end();
++  });
+ 
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..1b29730 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -6,6 +6,8 @@ import { inject } from 'light-my-request';
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++const stripeWebhookSecret = 'whsec_test';
++process.env.STRIPE_WEBHOOK_SECRET = stripeWebhookSecret;
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+@@ -43,3 +45,28 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('Stripe webhook verifies the signature against the raw body', async () => {
++  const payload = '{\n  "id": "evt_1", "type": "payment_intent.succeeded"\n}';
++  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret: stripeWebhookSecret });
++  const request = {
++    method: 'POST',
++    url: '/webhooks/stripe',
++    headers: { 'content-type': 'application/json', 'stripe-signature': signature },
++  } as const;
++
++  const genuine = await inject(app, { ...request, payload });
++  assert.equal(genuine.statusCode, 200);
++
++  const modified = await inject(app, { ...request, payload: payload.replace('evt_1', 'evt_2') });
++  assert.equal(modified.statusCode, 400);
++  assert.equal(modified.payload, '');
++
++  const unsigned = await inject(app, {
++    ...request,
++    headers: { 'content-type': 'application/json' },
++    payload,
++  });
++  assert.equal(unsigned.statusCode, 400);
++  assert.equal(unsigned.payload, '');
++});

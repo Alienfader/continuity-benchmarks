@@ -147,6 +147,33 @@ export async function runBatch(cells: { task: PilotTask; condition: PilotConditi
   return results.filter(Boolean);
 }
 
+/** Score saved diffs again after a check changes. Makes no model calls. */
+export async function rescore(outDir: string): Promise<RunRecord[]> {
+  const dirs = fs.readdirSync(outDir).filter((d) => fs.existsSync(path.join(outDir, d, 'result.json')));
+  const results: RunRecord[] = []; let next = 0;
+  await Promise.all(Array.from({ length: 5 }, async () => {
+    while (next < dirs.length) {
+      const dir = path.join(outDir, dirs[next++]); const file = path.join(dir, 'result.json');
+      const r = JSON.parse(fs.readFileSync(file, 'utf-8')) as RunRecord;
+      if (r.status === 'completed') {
+        const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-rescore-'));
+        try {
+          fs.cpSync(FIXTURE, ws, { recursive: true }); fs.writeFileSync(path.join(ws, '.gitignore'), 'node_modules/\n');
+          if (r.filesChanged.length) {
+            const a = await exec('git', ['apply', '--whitespace=nowarn', path.join(dir, 'changes.diff')], { cwd: ws, timeoutMs: 30_000 });
+            if (a.code !== 0) throw new Error(`${dir}: saved diff does not apply: ${a.err}`);
+          }
+          r.score = await scoreWorkspace(ws, r.task);
+          fs.writeFileSync(file, JSON.stringify(r, null, 2));
+        } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+      }
+      results.push(r);
+    }
+  }));
+  const order = (r: RunRecord) => TASKS.findIndex((t) => t.id === r.task) * 10 + CONDITIONS.indexOf(r.condition);
+  return results.sort((a, b) => order(a) - order(b));
+}
+
 function pick<T extends string>(raw: string | undefined, all: readonly T[], what: string): T[] {
   if (!raw) return [...all];
   return raw.split(',').map((x) => { if (!all.includes(x as T)) throw new Error(`unknown ${what}: ${x}`); return x as T; });
@@ -160,6 +187,11 @@ async function main() {
   const cells = ids.flatMap((id) => conditions.map((condition) => ({ task: TASKS.find((t) => t.id === id)!, condition })));
   if (argv.includes('--dry-run')) {
     for (const { task, condition } of cells) { const c = buildContext(condition, task); console.log(`${task.id} ${condition}: ${c.decisionIds.length} decisions, target in context: ${c.hasTarget ?? 'n/a'}, prompt ${buildPrompt(condition, task).length} chars`); }
+    return;
+  }
+  if (argv.includes('--rescore')) {
+    const out = path.resolve(arg('output') ?? 'reports/codex-pilot/run-1'); const rs = await rescore(out);
+    fs.writeFileSync(path.join(out, 'summary.md'), summarize(rs)); console.log(summarize(rs));
     return;
   }
   const o: RunOptions = {

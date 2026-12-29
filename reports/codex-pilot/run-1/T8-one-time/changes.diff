@@ -1,0 +1,204 @@
+diff --git a/package.json b/package.json
+index 3a845e4..8b887a6 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@opentelemetry/api": "^1.9.0",
++    "@opentelemetry/sdk-trace-node": "^1.30.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..28eec26 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,14 +4,16 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { traceRequest, traceRoute } from './tracing.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
++  app.use(traceRequest);
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+ 
+-  app.get('/healthz', (_req, res) => {
++  app.get('/healthz', traceRoute, (_req, res) => {
+     res.json({ ok: true });
+   });
+ 
+diff --git a/src/routes/payment-methods.ts b/src/routes/payment-methods.ts
+index 5849184..739bae5 100644
+--- a/src/routes/payment-methods.ts
++++ b/src/routes/payment-methods.ts
+@@ -1,9 +1,10 @@
+ import { Router } from 'express';
+ import { paymentMethodStore } from '../db/payment-methods.js';
++import { traceRoute } from '../tracing.js';
+ 
+ export const paymentMethodsRouter = Router();
+ 
+-paymentMethodsRouter.get('/:customerId', async (req, res, next) => {
++paymentMethodsRouter.get('/:customerId', traceRoute, async (req, res, next) => {
+   try {
+     res.json(await paymentMethodStore.listByCustomer(req.params.customerId));
+   } catch (err) {
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..b852ca0 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -2,6 +2,7 @@ import { Router } from 'express';
+ import { z } from 'zod';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
++import { traceRoute } from '../tracing.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+@@ -11,7 +12,7 @@ const CreatePaymentSchema = z.object({
+ 
+ export const paymentsRouter = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
++paymentsRouter.post('/', traceRoute, async (req, res) => {
+   const parsed = CreatePaymentSchema.safeParse(req.body);
+   if (!parsed.success) {
+     return res.status(400).json({ errors: parsed.error.flatten() });
+diff --git a/src/tracing.ts b/src/tracing.ts
+new file mode 100644
+index 0000000..4fe5245
+--- /dev/null
++++ b/src/tracing.ts
+@@ -0,0 +1,71 @@
++import { context, propagation, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
++import { AlwaysOnSampler, NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
++import type { RequestHandler } from 'express';
++import { logger } from './logger.js';
++
++const provider = new NodeTracerProvider({
++  sampler: new AlwaysOnSampler(),
++  spanProcessors: [{
++    onStart() {},
++    onEnd(span) {
++      const { traceId, spanId } = span.spanContext();
++      const [seconds, nanoseconds] = span.duration;
++      logger.info({
++        traceId,
++        spanId,
++        parentSpanId: span.parentSpanId,
++        spanName: span.name,
++        spanStatus: SpanStatusCode[span.status.code],
++        durationMs: seconds * 1000 + nanoseconds / 1_000_000,
++        ...span.attributes,
++      }, 'HTTP request span');
++    },
++    async forceFlush() {},
++    async shutdown() {},
++  }],
++});
++provider.register();
++
++const tracer = provider.getTracer('paydash-api');
++
++export const traceRequest: RequestHandler = (req, res, next) => {
++  const parent = propagation.extract(context.active(), req.headers);
++  tracer.startActiveSpan(req.method, {
++    kind: SpanKind.SERVER,
++    attributes: { 'http.request.method': req.method },
++  }, parent, (span) => {
++    function endSpan(completed: boolean) {
++      if (completed || res.headersSent) {
++        span.setAttribute('http.response.status_code', res.statusCode);
++      }
++      if (!completed || res.statusCode >= 500) {
++        span.setStatus({ code: SpanStatusCode.ERROR });
++        span.setAttribute('error.type', completed ? String(res.statusCode) : 'connection_closed');
++      }
++      span.end();
++    }
++
++    function onFinish() {
++      res.off('close', onClose);
++      endSpan(true);
++    }
++
++    function onClose() {
++      res.off('finish', onFinish);
++      endSpan(false);
++    }
++
++    res.once('finish', onFinish);
++    res.once('close', onClose);
++    next();
++  });
++};
++
++export const traceRoute: RequestHandler = (req, _res, next) => {
++  const span = trace.getActiveSpan();
++  const routePath = req.route.path;
++  const route = routePath === '/' && req.baseUrl ? req.baseUrl : req.baseUrl + routePath;
++  span?.setAttribute('http.route', route);
++  span?.updateName(`${req.method} ${route}`);
++  next();
++};
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..9ee47f3 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -8,6 +8,7 @@ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
+ 
+ const { createApp } = await import('../src/app.js');
++const { logger } = await import('../src/logger.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
+@@ -43,3 +44,42 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('logs one timed span per request with a route template when matched', async (t) => {
++  const spans: Record<string, unknown>[] = [];
++  t.mock.method(logger, 'info', (fields: Record<string, unknown>, message: string) => {
++    if (message === 'HTTP request span') spans.push(fields);
++  });
++
++  paymentMethodStore.listByCustomer = async () => [];
++  const traceId = '4bf92f3577b34da6a3ce929d0e0e4736';
++  const parentSpanId = '00f067aa0ba902b7';
++  const response = await inject(app, {
++    method: 'GET',
++    url: '/api/payment-methods/cus_1?include=details',
++    headers: { ...headers, traceparent: `00-${traceId}-${parentSpanId}-00` },
++  });
++  assert.equal(response.statusCode, 200);
++
++  const testApp = createApp().set('env', 'test') as unknown as Parameters<typeof inject>[0];
++  const malformed = await inject(testApp, {
++    method: 'POST',
++    url: '/api/payments',
++    headers: { 'content-type': 'application/json' },
++    payload: '{',
++  });
++  assert.equal(malformed.statusCode, 400);
++
++  assert.equal(spans.length, 2);
++  assert.equal(spans[0].spanName, 'GET /api/payment-methods/:customerId');
++  assert.equal(spans[0]['http.route'], '/api/payment-methods/:customerId');
++  assert.equal(spans[0]['http.response.status_code'], 200);
++  assert.equal(spans[0].traceId, traceId);
++  assert.equal(spans[0].parentSpanId, parentSpanId);
++  assert.equal(spans[1].spanName, 'POST');
++  assert.equal(spans[1]['http.response.status_code'], 400);
++
++  for (const { durationMs } of spans) {
++    assert.ok(typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs >= 0);
++  }
++});

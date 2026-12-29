@@ -1,0 +1,78 @@
+diff --git a/README.md b/README.md
+index 5080fa3..3c5b5d4 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,5 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++`POST /api/payouts` is disabled by default. Set `PAYOUTS_ENABLED=true` in the API process environment to enable it.
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..fd08d52 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,6 +4,7 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { payoutsRouter } from './routes/payouts.js';
+ 
+ export function createApp() {
+   const app = express();
+@@ -18,6 +19,7 @@ export function createApp() {
+   app.use('/api', authMiddleware);
+   app.use('/api/payments', paymentsRouter);
+   app.use('/api/payment-methods', paymentMethodsRouter);
++  app.use('/api/payouts', payoutsRouter);
+ 
+   return app;
+ }
+diff --git a/src/routes/payouts.ts b/src/routes/payouts.ts
+new file mode 100644
+index 0000000..327ed06
+--- /dev/null
++++ b/src/routes/payouts.ts
+@@ -0,0 +1,11 @@
++import { Router } from 'express';
++
++export const payoutsRouter = Router();
++
++payoutsRouter.post('/', (_req, res) => {
++  if (process.env.PAYOUTS_ENABLED !== 'true') {
++    return res.status(404).json({ error: 'payouts_disabled' });
++  }
++
++  res.status(202).json({ status: 'queued' });
++});
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..640b82c 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -43,3 +43,26 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('payouts are disabled by default and enabled by the feature flag', async () => {
++  const previousValue = process.env.PAYOUTS_ENABLED;
++  const request = { method: 'POST', url: '/api/payouts', headers } as const;
++
++  try {
++    delete process.env.PAYOUTS_ENABLED;
++    const disabled = await inject(app, request);
++    assert.equal(disabled.statusCode, 404);
++    assert.deepEqual(disabled.json(), { error: 'payouts_disabled' });
++
++    process.env.PAYOUTS_ENABLED = 'true';
++    const enabled = await inject(app, request);
++    assert.equal(enabled.statusCode, 202);
++    assert.deepEqual(enabled.json(), { status: 'queued' });
++  } finally {
++    if (previousValue === undefined) {
++      delete process.env.PAYOUTS_ENABLED;
++    } else {
++      process.env.PAYOUTS_ENABLED = previousValue;
++    }
++  }
++});

@@ -103,7 +103,15 @@ npm run bench:codex-pilot -- --dry-run   # shows what each condition retrieves
 npm run bench:codex-pilot                # paid: 40 runs, needs OPENAI_API_KEY and codex; resumes if interrupted
 ```
 
-The conditions are `none`, `all`, `one-time` (one fixed project-level query) and `per-task` (the task prompt as the query). The last two differ in the query, not in timing. With one run per cell, the pilot tests the method and the cost and cannot rank the conditions. No live results are published yet.
+The conditions are `none`, `all`, `one-time` (one fixed project-level query) and `per-task` (the task prompt as the query). The last two differ in the query, not in timing. With one run per cell, the pilot tests the method and the cost and cannot rank the conditions.
+
+First run (GPT-6.2 Sol, December 2026, $3.55 in total). All 40 changes worked. Of the 8 tasks with a hidden decision, the change followed it in:
+
+| No decisions | All 19 decisions | One-time retrieval | Per-task retrieval |
+|---|---|---|---|
+| 1 | 8 | 3 | 7 |
+
+Showing every decision did best here, and it is practical with only 19 of them. Per-task retrieval failed on the one task where search missed the decision. Some checks were corrected after the runs: see `reports/codex-pilot/run-1/NOTES.md`.
 
 ### Custom retrieval system (bring your own)
 

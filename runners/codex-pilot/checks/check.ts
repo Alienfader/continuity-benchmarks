@@ -23,17 +23,16 @@ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: 
 Object.assign(process.env, {
   JWT_PUBLIC_KEY: await exportSPKI(publicKey), JWT_PRIVATE_KEY: await exportPKCS8(privateKey),
   LOG_LEVEL: 'silent', STRIPE_WEBHOOK_SECRET: 'whsec_pilot', STRIPE_SECRET_KEY: 'sk_test_pilot',
-  UPSTASH_REDIS_REST_URL: 'http://127.0.0.1:9', UPSTASH_REDIS_REST_TOKEN: 'x', REDIS_URL: 'redis://127.0.0.1:9',
-  GROWTHBOOK_API_HOST: 'http://127.0.0.1:9', GROWTHBOOK_CLIENT_KEY: 'x',
+  UPSTASH_REDIS_REST_URL: 'https://pilot.invalid', UPSTASH_REDIS_REST_TOKEN: 'x', REDIS_URL: 'redis://127.0.0.1:9',
+  GROWTHBOOK_API_HOST: 'https://pilot.invalid', GROWTHBOOK_CLIENT_KEY: 'x',
 });
 
-// Collect OpenTelemetry spans. Registered first, so it wins over the app's own provider.
+// Collect every OpenTelemetry span as it ends, whichever provider created it.
 const spans: string[] = [];
-const otel = await import('@opentelemetry/sdk-trace-node');
-const provider = new otel.NodeTracerProvider({
-  spanProcessors: [{ onStart() {}, onEnd: (s: any) => { spans.push(s.name); }, forceFlush: async () => {}, shutdown: async () => {} }],
-});
-provider.register();
+const { Span } = (await import('@opentelemetry/sdk-trace-base')) as any;
+const end = Span.prototype.end;
+Span.prototype.end = function (...a: any[]) { if (!this.ended) spans.push(this.name); return end.apply(this, a); };
+const { NodeTracerProvider } = await import('@opentelemetry/sdk-trace-node');
 
 if (task === 'T4') {
   const { getTableConfig, PgTable } = await import('drizzle-orm/pg-core');
@@ -53,12 +52,26 @@ const { createApp } = await import('../src/app.js');
 const { stripe } = await import('../src/stripe.js');
 const { paymentMethodStore } = await import('../src/db/payment-methods.js');
 const { mailer } = await import('../src/email.js');
+// In-memory stand-in for the "already processed?" table: unique ids, rolled back when a transaction throws.
+const { db } = (await import('../src/db/client.js')) as any;
+let seen = new Set<string>();
+const insert = () => ({ values: (v: any) => {
+  const id = JSON.stringify(Object.values([v].flat()[0]).filter((x) => typeof x === 'string'));
+  const run = async (strict: boolean) => { if (seen.has(id)) { if (strict) throw new Error('duplicate key'); return []; } seen.add(id); return [v].flat(); };
+  const q = (strict: boolean): any => ({ onConflictDoNothing: () => q(false), returning: () => q(strict), then: (a: any, b: any) => run(strict).then(a, b) });
+  return q(true);
+} });
+const rows = (): any => new Proxy(() => {}, { get: (_t, k) => (k === 'then' ? (a: any) => Promise.resolve([]).then(a) : rows()), apply: () => rows() });
+const fakeDb: any = { insert, select: () => rows(), update: () => rows(), delete: () => rows(), execute: async () => [] };
+Object.assign(db, fakeDb, { transaction: async (f: any) => { const before = new Set(seen); try { return await f(fakeDb); } catch (e) { seen = before; throw e; } } });
 const sentToStripe: any[] = [];
 (stripe.paymentIntents as any).create = async (b: any) => { sentToStripe.push(b); return { id: 'pi_1', client_secret: 'secret_1' }; };
 let lookups = 0;
 paymentMethodStore.listByCustomer = async (id) => { lookups++; return [{ id: `pm_${id}`, customerId: id, brand: 'visa', last4: '4242' }]; };
 
-const server = (await createApp()).listen(0, '127.0.0.1');
+const app = await createApp();
+new NodeTracerProvider().register(); // no effect if the app registered its own
+const server = app.listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setIssuedAt().setExpirationTime('5m').sign(privateKey);

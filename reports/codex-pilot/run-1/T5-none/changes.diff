@@ -1,0 +1,183 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..1ccf1b9 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,11 +2,13 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+-import { paymentsRouter } from './routes/payments.js';
++import { createPaymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { startReceiptWorker } from './receipt-worker.js';
+ 
+ export function createApp() {
+   const app = express();
++  const enqueueReceipt = startReceiptWorker();
+ 
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+@@ -16,7 +18,7 @@ export function createApp() {
+   });
+ 
+   app.use('/api', authMiddleware);
+-  app.use('/api/payments', paymentsRouter);
++  app.use('/api/payments', createPaymentsRouter(enqueueReceipt));
+   app.use('/api/payment-methods', paymentMethodsRouter);
+ 
+   return app;
+diff --git a/src/receipt-worker.ts b/src/receipt-worker.ts
+new file mode 100644
+index 0000000..be0794e
+--- /dev/null
++++ b/src/receipt-worker.ts
+@@ -0,0 +1,45 @@
++import { mailer, type Receipt } from './email.js';
++import { logger } from './logger.js';
++
++const MAX_ATTEMPTS = 3;
++const INITIAL_RETRY_DELAY_MS = 250;
++
++interface ReceiptJob {
++  receipt: Receipt;
++  attempt: number;
++}
++
++export function startReceiptWorker() {
++  const jobs: ReceiptJob[] = [];
++  let running = false;
++
++  function enqueue(job: ReceiptJob) {
++    jobs.push(job);
++    if (!running) {
++      running = true;
++      setImmediate(() => void drain());
++    }
++  }
++
++  async function drain() {
++    let job: ReceiptJob | undefined;
++    while ((job = jobs.shift())) {
++      const { receipt, attempt } = job;
++      try {
++        await mailer.sendReceipt(receipt);
++      } catch (err) {
++        if (attempt === MAX_ATTEMPTS) {
++          logger.error({ err, receipt, attempt }, 'receipt delivery failed');
++          continue;
++        }
++
++        const delayMs = INITIAL_RETRY_DELAY_MS * 2 ** (attempt - 1);
++        logger.warn({ err, receipt, attempt, delayMs }, 'receipt delivery failed, retrying');
++        setTimeout(enqueue, delayMs, { receipt, attempt: attempt + 1 });
++      }
++    }
++    running = false;
++  }
++
++  return (receipt: Receipt) => enqueue({ receipt, attempt: 1 });
++}
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..fa9ac5b 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -2,6 +2,7 @@ import { Router } from 'express';
+ import { z } from 'zod';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
++import type { Receipt } from '../email.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+@@ -9,21 +10,26 @@ const CreatePaymentSchema = z.object({
+   customerId: z.string().min(1),
+ });
+ 
+-export const paymentsRouter = Router();
++export function createPaymentsRouter(enqueueReceipt: (receipt: Receipt) => void) {
++  const router = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
+-  const parsed = CreatePaymentSchema.safeParse(req.body);
+-  if (!parsed.success) {
+-    return res.status(400).json({ errors: parsed.error.flatten() });
+-  }
+-  const { amountCents, currency, customerId } = parsed.data;
++  router.post('/', async (req, res) => {
++    const parsed = CreatePaymentSchema.safeParse(req.body);
++    if (!parsed.success) {
++      return res.status(400).json({ errors: parsed.error.flatten() });
++    }
++    const { amountCents, currency, customerId } = parsed.data;
+ 
+-  const intent = await stripe.paymentIntents.create({
+-    amount: amountCents,
+-    currency,
+-    customer: customerId,
++    const intent = await stripe.paymentIntents.create({
++      amount: amountCents,
++      currency,
++      customer: customerId,
++    });
++
++    logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
++    enqueueReceipt({ paymentIntentId: intent.id, customerId });
++    res.status(201).json({ clientSecret: intent.client_secret });
+   });
+ 
+-  logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
+-  res.status(201).json({ clientSecret: intent.client_secret });
+-});
++  return router;
++}
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..19da0a6 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -9,6 +9,7 @@ process.env.LOG_LEVEL = 'silent';
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
++const { mailer } = await import('../src/email.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
+ const app = createApp() as unknown as Parameters<typeof inject>[0];
+@@ -25,16 +26,36 @@ test('api requires a token', async () => {
+   assert.equal(res.statusCode, 401);
+ });
+ 
+-test('creates a payment intent', async () => {
++test('creates a payment intent without waiting for the receipt and retries a failed send', { timeout: 3000 }, async (t) => {
+   stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
++  let releaseFirstAttempt!: () => void;
++  const firstAttempt = new Promise<void>((resolve) => {
++    releaseFirstAttempt = resolve;
++  });
++  let finishDelivery!: () => void;
++  const delivered = new Promise<void>((resolve) => {
++    finishDelivery = resolve;
++  });
++  const sendReceipt = t.mock.method(mailer, 'sendReceipt', async () => {
++    if (sendReceipt.mock.callCount() === 0) {
++      await firstAttempt;
++      throw new Error('Email provider unavailable');
++    }
++    finishDelivery();
++  });
++
+   const res = await inject(app, {
+     method: 'POST',
+     url: '/api/payments',
+     headers,
+     payload: { amountCents: 500, currency: 'USD', customerId: 'cus_1' },
+-  });
++  }).finally(releaseFirstAttempt);
+   assert.equal(res.statusCode, 201);
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++
++  await delivered;
++  const receipt = { paymentIntentId: 'pi_1', customerId: 'cus_1' };
++  assert.deepEqual(sendReceipt.mock.calls.map((call) => call.arguments), [[receipt], [receipt]]);
+ });
+ 
+ test('lists payment methods', async () => {

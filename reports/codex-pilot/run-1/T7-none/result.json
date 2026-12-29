@@ -1,0 +1,35 @@
+{
+  "task": "T7",
+  "condition": "none",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [],
+  "hasTarget": false,
+  "filesChanged": [
+    "README.md",
+    "src/app.ts",
+    "src/auth/middleware.ts",
+    "src/auth/tokens.ts",
+    "src/routes/auth.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 78346,
+    "cached": 62416,
+    "cacheWrite": 15912,
+    "output": 3310
+  },
+  "costUsd": 0.07915760000000001,
+  "seconds": 52.42,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "refresh token is not in an httpOnly cookie",
+      "refresh token is not rotated"
+    ]
+  }
+}

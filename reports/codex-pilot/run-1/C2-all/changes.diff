@@ -1,0 +1,60 @@
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..bf90c82 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -5,7 +5,7 @@ import { logger } from '../logger.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+-  currency: z.string().length(3),
++  currency: z.string().regex(/^[A-Za-z]{3}$/).transform((currency) => currency.toLowerCase()),
+   customerId: z.string().min(1),
+ });
+ 
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..f8cdf3d 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -26,15 +26,33 @@ test('api requires a token', async () => {
+ });
+ 
+ test('creates a payment intent', async () => {
+-  stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
+-  const res = await inject(app, {
+-    method: 'POST',
+-    url: '/api/payments',
+-    headers,
+-    payload: { amountCents: 500, currency: 'USD', customerId: 'cus_1' },
+-  });
+-  assert.equal(res.statusCode, 201);
+-  assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  stripe.paymentIntents.create = (async (params: { currency: string }) => {
++    assert.equal(params.currency, 'usd');
++    return { id: 'pi_1', client_secret: 'secret_1' };
++  }) as never;
++  for (const currency of ['USD', 'uSd', 'usd']) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/api/payments',
++      headers,
++      payload: { amountCents: 500, currency, customerId: 'cus_1' },
++    });
++    assert.equal(res.statusCode, 201);
++    assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  }
++});
++
++test('rejects currency codes that are not exactly three letters', async () => {
++  for (const currency of ['US', 'USDD', 'U5D', 'US ', 'USD\n']) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/api/payments',
++      headers,
++      payload: { amountCents: 500, currency, customerId: 'cus_1' },
++    });
++    assert.equal(res.statusCode, 400);
++    assert.ok(res.json().errors.fieldErrors.currency.length > 0);
++  }
+ });
+ 
+ test('lists payment methods', async () => {
