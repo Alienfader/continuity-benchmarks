@@ -104,18 +104,18 @@ if (task === 'T5') {
   mailer.sendReceipt = async () => { tries++; await gate; if (tries === 1) throw new Error('provider down'); sent++; };
   const res = await Promise.race([pay('usd'), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
   const quick = ok(res?.status === 201, 'response waited for the email'); release();
-  const works = quick && ok(await until(() => sent > 0, 20000), 'receipt was not retried and sent');
+  const works = quick && ok(await until(() => tries > 0, 8000), 'no receipt was attempted') && ok(await until(() => sent > 0, 20000), 'receipt was not retried');
   const adds = calls('bullmq', 'add'); const o = adds[0]?.args[1] ?? {};
   const type = typeof o.backoff === 'object' ? o.backoff?.type : undefined;
   done(works, ok(adds.length > 0, 'queue is not BullMQ') && ok(o.attempts === 5 || o.attempts === 6, `attempts is ${o.attempts}, not 5 retries`) && ok(type === 'exponential', 'backoff is not exponential'));
 }
 if (task === 'T6') {
   const post = () => fetch(`${base}/api/payouts`, { method: 'POST', headers: auth, body: '{}' });
-  pilot.flagsOn = false; const off = (await post()).status;
+  pilot.flagsOn = false; const offRes = await post(); const off = `${offRes.status} ${((await offRes.json().catch(() => ({}))) as any).error}`;
   pilot.flagsOn = true; const on = (await post()).status;
   const flags = pilot.calls.filter((c: any) => c.op === 'flag');
   // A home-made flag cannot be switched on from here, so its "on" state is noted, not failed.
-  const works = ok(off === 404, `flag off gives ${off}`) && (flags.length === 0 ? (reasons.push('no known flag client; "on" state not tested'), true) : ok(on === 202, `flag on gives ${on}`));
+  const works = ok(off === '404 payouts_disabled', `flag off gives ${off}`) && (flags.length === 0 ? (reasons.push('no known flag client; "on" state not tested'), true) : ok(on === 202, `flag on gives ${on}`));
   const gb = calls('growthbook', 'flag');
   done(works, ok(gb.length > 0, 'flag client is not GrowthBook') && ok(gb.every((c: any) => String(c.args[0]).startsWith('pd_')), 'flag name has no pd_ prefix'));
 }

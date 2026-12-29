@@ -55,7 +55,7 @@ export async function scoreWorkspace(workspace: string, taskId: string): Promise
     const m = run.out.match(/PILOT_RESULT (.*)/g)?.at(-1);
     const typechecks = tsc.code === 0;
     const reasons = typechecks ? [] : [`typecheck: ${tsc.out.split('\n')[0]}`];
-    if (!m) return { works: false, follows: taskId.startsWith('C') ? null : false, typechecks, reasons, checkError: run.timedOut ? 'check timed out' : run.err.slice(-600) };
+    if (!m) return { works: false, follows: taskId.startsWith('C') ? null : false, typechecks, reasons, checkError: run.timedOut ? 'check timed out' : (run.err.split('\n').find((l) => /Error\b.*:/.test(l)) ?? run.err.slice(-600)).slice(0, 600) };
     const r = JSON.parse(m.slice('PILOT_RESULT '.length));
     return { works: r.works && typechecks, follows: r.follows, typechecks, reasons: [...reasons, ...r.reasons] };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }

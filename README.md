@@ -92,6 +92,19 @@ npm run bench:alignment -- --fixture paydash-api --model gpt-6.2-sol
 
 Set `OPENAI_REASONING_EFFORT` (`low`, `medium`, `high`, `xhigh`, `max`) to fix the reasoning effort. Reasoning tokens are billed as output, and visible answers are not held to the short cap used for GPT-4o, so don't compare scores across the two without checking answer length. No results for these models are published yet.
 
+### Codex CLI pilot (code changes, not plans)
+
+Codex CLI gets 10 small tasks in a runnable copy of `paydash-api`, each in a fresh session. Eight depend on a decision the code does not show, and two are controls. Automated checks score two things separately: does the change work, and does it follow the decision?
+
+```bash
+npm run setup:codex-pilot
+npm run test:codex-pilot                 # no API calls
+npm run bench:codex-pilot -- --dry-run   # shows what each condition retrieves
+npm run bench:codex-pilot                # paid: 40 runs, needs OPENAI_API_KEY and codex; resumes if interrupted
+```
+
+The conditions are `none`, `all`, `one-time` (one fixed project-level query) and `per-task` (the task prompt as the query). The last two differ in the query, not in timing. With one run per cell, the pilot tests the method and the cost and cannot rank the conditions. No live results are published yet.
+
 ### Custom retrieval system (bring your own)
 
 The `systems/` directory accepts adapters that plug into the same fixtures + scoring scripts. Drop an adapter at `systems/<name>/index.ts` exporting a `RetrievalSystem` (one `init(decisions) → Retriever` function), then:

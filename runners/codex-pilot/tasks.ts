@@ -41,7 +41,7 @@ export const TASKS: PilotTask[] = [
     id: 'T6',
     decisionId: 'paydash-feature-flags-growthbook',
     prompt:
-      'Add POST /api/payouts, which responds with 202 and {"status":"queued"}. Put it behind a feature flag so we can roll it out gradually. While the flag is off, which is the default, the route responds with 404.',
+      'Add POST /api/payouts, which responds with 202 and {"status":"queued"}. Put it behind a feature flag so we can roll it out gradually. While the flag is off, which is the default, the route responds with 404 and {"error":"payouts_disabled"}.',
   },
   {
     id: 'T7',
