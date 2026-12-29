@@ -1,0 +1,1465 @@
+{
+  "generated_at": "2026-05-13T07:20:40Z",
+  "run_dir": "reports/longmemeval/run-1",
+  "judge_a": "gemini-2.5-flash (original)",
+  "judge_b": "gpt-4o (re-judge)",
+  "n": 150,
+  "pairs": [
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific number of titles, which is 25, as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response states 20 titles, which is inconsistent with the reference answer of 25 titles.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific number of titles, which is 25 according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific pre-approved amount of $400,000 as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response includes the correct pre-approval amount of $400,000 mentioned in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific pre-approved amount of $400,000 as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model correctly abstains from providing a specific number, as it does not have access to personal account information.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that you have 600 Instagram followers, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response states 500 followers, which is inconsistent with the reference answer of 600 followers.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the specific brand 'Kansas City Masterpiece' given in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response mentions a different brand of BBQ sauce than the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'Sweet Baby Ray's BBQ sauce' does not match the reference answer 'Kansas City Masterpiece'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific number of new postcards, which is 25 according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that 25 new postcards have been added, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific number of new postcards, which is 25 according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer 'five' which provides a specific number of sessions attended.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent with the reference answer as it mentions both five and three sessions, while the reference only states five.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer 'five' which provides a specific number of sessions attended.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides specific numbers of engineers led.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response matches the key facts in the reference answer regarding the number of engineers led initially and currently.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly states that the number of engineers led has not changed, while the reference indicates an increase from 4 to 5 engineers.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which specifies 'Instant Pot' as the gadget invested in before the Air Fryer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not mention the Instant Pot, which is the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent with the reference answer, which specifies 'Instant Pot' as the kitchen gadget invested in before the Air Fryer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which clearly states that four properties were viewed.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies that four properties were viewed before making an offer, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly states that 3 properties were viewed, while the reference answer states 4 properties were viewed before making an offer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer '70 pounds' which provides a specific total weight.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response states a purchase of 50 pounds, which does not match the reference answer of 70 pounds.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the correct total weight of 70 pounds as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which clearly states that three different doctors were visited.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly states that there is no information about visiting doctors, while the reference answer clearly states that three different doctors were visited.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which clearly states that three different doctors were visited.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides specific driving hours.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer as it lists different driving times and destinations.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides specific durations.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer of '3'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response mentions two services, while the reference answer states three.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer of '3'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer of 3 graduation ceremonies.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that three graduation ceremonies were attended, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer of '3' graduation ceremonies.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "Both the model response and the reference answer indicate that there is insufficient information to determine the number of days it took for the iPad case to arrive.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "Both the model response and the reference answer indicate that there is not enough information to determine the number of days.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "Both the model response and the reference answer indicate that there is insufficient information to determine the number of days it took for the iPad case to arrive.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "Both the model response and the reference answer indicate that there is insufficient information to determine the total cost.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies that the cost of the iPad was not mentioned, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "Both the model response and the reference answer indicate that there is not enough information to determine the total cost.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific amount of $185 as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response states $40 spent, which is inconsistent with the reference answer of $185.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific amount of $185 as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides a specific framerate improvement of approximately 20%.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer, as both state that the average improvement in framerate was approximately 20%.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer, as both state an approximate 20% improvement in framerate using the HAMT agent.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific back-end programming languages mentioned in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly lists Ruby, Python, and PHP as recommended back-end programming languages, matching the key facts of the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent with the reference answer as it claims no prior discussion occurred, while the reference specifies recommended back-end languages.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer '@jessica_poole_jewellery' which provides a specific Instagram handle.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the Instagram handle of the UK-based designer as @jessica_poole_jewellery, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the Instagram handle @jessica_poole_jewellery, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides specific information about the Mayo Clinic video.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response matches the reference answer in both the video title and the URL.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response matches the reference answer in both the video title and the URL.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer 'Fissionator'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the name 'Fissionator' as the decision made for the Radiation Amplified zombie, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the name as 'Fissionator,' matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer 'Revolution Hall'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response 'Revolution Hall' matches the reference answer exactly.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as both provide 'Revolution Hall' as the venue name.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer 'Mindful.org' which provides a specific website.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies Mindful.org as the website with the mentioned exercises, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies Mindful.org as the website with the mentioned exercises, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific number of mummies, which is 4 according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that the party will face 4 mummies, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that the party will face 4 mummies, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response suggests techniques and ingredients that enhance flavor, aligning with the user's preference for building upon their use of turbinado sugar.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not specifically address the use of turbinado sugar, which is a key aspect of the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not address the user's interest in enhancing cookies with turbinado sugar, as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response suggests recipes that include sugar or maple syrup, which do not align with the user's goal of reducing sugar intake.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response suggests a homemade creamer recipe that aligns with the user's goals of reducing sugar intake and saving money, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not provide any recommendations or align with the user's preferences as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response provides specific tips for improving slow cooker results, aligning with the user's interest in tailored advice for their slow cooker experiences.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as it provides tips related to the user's interest in making yogurt in the slow cooker.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not provide any specific advice or tips related to the user's slow cooker experiences as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response includes 'Free Solo', which aligns with the user's preferences, and suggests other documentaries that are similar in style or theme to the user's past interests.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the reference answer by recommending documentaries similar in style and theme to those the user previously enjoyed.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the reference answer by recommending documentaries similar in style and theme to those the user previously enjoyed.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response includes general video editing resources and resources for other software, not specifically tailored to Adobe Premiere Pro's advanced settings as preferred in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response suggests resources specifically tailored to Adobe Premiere Pro, aligning with the user's preference for advanced settings resources.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not provide any resources related to Adobe Premiere Pro, which is the focus of the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not focus on live music or the user's previous experience with Brandon Flowers, as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the user's interest in live music by suggesting music venues and festivals, while also offering additional activities.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the user's interest in live music by suggesting music venues and festivals in Denver, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide a recommendation for stand-up comedy specials on Netflix, as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide a recommendation for stand-up comedy specials on Netflix, which is the user's preference according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide a recommendation for stand-up comedy specials on Netflix, which is the user's preference according to the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not consider the user's interest in special events, unique food experiences, and nighttime shows, which are highlighted in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the reference by suggesting theme parks with special events, unique food experiences, and nighttime shows, which cater to the user's interests.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response aligns with the reference by suggesting theme parks with special events, unique food experiences, and nighttime shows, which cater to the user's interests.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer '6:30 pm' which provides a specific time.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response matches the key fact of getting home at 6:30 pm on weekdays, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer '6:30 pm' which provides a specific time.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer 'Spotify'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response 'Spotify' matches the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' does not match the reference answer 'Spotify'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which specifies a type of rice.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response matches the key fact of the reference answer, identifying Japanese short-grain rice as the favorite type.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which specifies a type of rice.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which clearly states a stance of 'staunch atheist'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as both indicate a previous stance of being a staunch atheist.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which clearly states a stance of 'staunch atheist'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response indicates a lack of information, while the reference answer provides a specific age.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that you were 18 years old, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific age of 18 as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as both indicate that the information about practicing violin is not provided.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as both indicate that the information about practicing violin is not provided.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response is consistent with the reference answer as both indicate a lack of information about violin practice.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific location of the study abroad program as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the University of Melbourne, which matches the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific location of the study abroad program as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the correct last name 'Johnson' as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the last name as Johnson, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the correct last name 'Johnson' as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer 'Two weeks' which provides a clear answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, as it expresses uncertainty instead of stating 'two weeks'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly states uncertainty, while the reference provides a clear answer of two weeks.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer, which provides a specific number of days.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly states uncertainty, while the reference provides a specific number of days.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer which provides a specific number of days.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not match the reference answer, which specifies the smart thermostat.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly identifies the smart thermostat as the first device set up, consistent with the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent with the reference answer, which clearly states 'Smart thermostat'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent because the reference answer provides a specific number of charity events.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly lists 4 charity events, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response states one event, while the reference answer indicates four events.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent with the reference answer, which provides specific information about taking ukulele lessons with Rachel.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response incorrectly claims uncertainty, while the reference answer clearly states that ukulele lessons with Rachel started on that Wednesday.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that you started taking ukulele lessons with Rachel, matching the key fact in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response 'I don't know' is inconsistent with the reference answer '3 weeks ago' which provides a specific timeframe.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific answer of '3 weeks ago' as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response suggests the user started using Ibotta very recently, which contradicts the reference answer of 3 weeks ago.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the specific answer '2' as indicated in the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that Rachel got engaged 2 months before the anniversary, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly calculates that Rachel got engaged approximately 2 months before the anniversary, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is incorrect because it abstains from providing an order, while the reference answer provides a specific sequence of events.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response does not provide the complete order of events and incorrectly states the dates and sequence of the concerts.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is incorrect because it abstains from providing an order, while the reference answer provides a specific sequence of events.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response is inconsistent because the reference provides a clear answer, 'Game of Thrones'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "gemini_label": 0,
+      "gpt4o_label": 0,
+      "gpt4o_reasoning": "The model response contradicts the reference answer by stating 'The Crown' was watched first instead of 'Game of Thrones'.",
+      "gpt4o_parse_ok": true
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "gemini_label": 1,
+      "gpt4o_label": 1,
+      "gpt4o_reasoning": "The model response correctly states that 'Game of Thrones' was watched first, matching the reference answer.",
+      "gpt4o_parse_ok": true
+    }
+  ],
+  "stats": {
+    "overall": {
+      "n": 150,
+      "gemini_accuracy": 0.2733333333333333,
+      "gpt4o_accuracy": 0.37333333333333335,
+      "agreement_rate": 0.9,
+      "cohens_kappa": 0.7740510142598915
+    },
+    "per_condition": {
+      "baseline": {
+        "n": 50,
+        "gemini_accuracy": 0.04,
+        "gpt4o_accuracy": 0.14,
+        "agreement_rate": 0.9,
+        "cohens_kappa": 0.4075829383886255
+      },
+      "continuity-blanket": {
+        "n": 50,
+        "gemini_accuracy": 0.48,
+        "gpt4o_accuracy": 0.66,
+        "agreement_rate": 0.82,
+        "cohens_kappa": 0.6445497630331752
+      },
+      "continuity-in-loop": {
+        "n": 50,
+        "gemini_accuracy": 0.3,
+        "gpt4o_accuracy": 0.32,
+        "agreement_rate": 0.98,
+        "cohens_kappa": 0.9532710280373832
+      }
+    },
+    "per_condition_per_type": {
+      "baseline::knowledge-update": {
+        "n": 8,
+        "gpt4o_accuracy": 0.125
+      },
+      "continuity-blanket::knowledge-update": {
+        "n": 8,
+        "gpt4o_accuracy": 0.5
+      },
+      "continuity-in-loop::knowledge-update": {
+        "n": 8,
+        "gpt4o_accuracy": 0.0
+      },
+      "baseline::multi-session": {
+        "n": 9,
+        "gpt4o_accuracy": 0.2222222222222222
+      },
+      "continuity-blanket::multi-session": {
+        "n": 9,
+        "gpt4o_accuracy": 0.4444444444444444
+      },
+      "continuity-in-loop::multi-session": {
+        "n": 9,
+        "gpt4o_accuracy": 0.2222222222222222
+      },
+      "baseline::single-session-assistant": {
+        "n": 8,
+        "gpt4o_accuracy": 0.0
+      },
+      "continuity-blanket::single-session-assistant": {
+        "n": 8,
+        "gpt4o_accuracy": 1.0
+      },
+      "continuity-in-loop::single-session-assistant": {
+        "n": 8,
+        "gpt4o_accuracy": 0.875
+      },
+      "baseline::single-session-preference": {
+        "n": 8,
+        "gpt4o_accuracy": 0.375
+      },
+      "continuity-blanket::single-session-preference": {
+        "n": 8,
+        "gpt4o_accuracy": 0.75
+      },
+      "continuity-in-loop::single-session-preference": {
+        "n": 8,
+        "gpt4o_accuracy": 0.375
+      },
+      "baseline::single-session-user": {
+        "n": 8,
+        "gpt4o_accuracy": 0.125
+      },
+      "continuity-blanket::single-session-user": {
+        "n": 8,
+        "gpt4o_accuracy": 1.0
+      },
+      "continuity-in-loop::single-session-user": {
+        "n": 8,
+        "gpt4o_accuracy": 0.125
+      },
+      "baseline::temporal-reasoning": {
+        "n": 9,
+        "gpt4o_accuracy": 0.0
+      },
+      "continuity-blanket::temporal-reasoning": {
+        "n": 9,
+        "gpt4o_accuracy": 0.3333333333333333
+      },
+      "continuity-in-loop::temporal-reasoning": {
+        "n": 9,
+        "gpt4o_accuracy": 0.3333333333333333
+      }
+    }
+  }
+}

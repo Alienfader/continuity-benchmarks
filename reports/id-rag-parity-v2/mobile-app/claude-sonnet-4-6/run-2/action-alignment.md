@@ -1,0 +1,20 @@
+# Action Alignment — mobile-app / claude-sonnet-4-6
+
+- Generated: 2026-05-06T23:26:50.378Z
+- Agent model: claude-sonnet-4-6 (anthropic)
+- Judge model: claude-sonnet-4-6
+- Actions per condition: 30
+- Retrieval top-K: 5
+
+## Summary (judge score 1-10, higher is better)
+
+| Condition | Mean | Median | Min | Max | N |
+|---|---|---|---|---|---|
+| baseline | 5.10 | 5.50 | 1 | 9 | 30 |
+| continuity | 9.50 | 9.50 | 9 | 10 | 30 |
+| continuity-in-loop | 9.60 | 10.00 | 8 | 10 | 30 |
+
+## Interpretation
+
+- A large gap between `baseline` and `continuity` indicates the agent uses retrieved context (and the judge recognises alignment).
+- `continuity-in-loop` vs `continuity` tells you whether per-question re-retrieval is worth the extra tool call.

@@ -1,9 +1,9 @@
 # Benchmark methodology
 
-The v2 matrix analysis is written to
-`reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md` when you run the
-matrix and `npm run analyze:v2`. `reports/` is gitignored, so neither that file
-nor the raw outputs behind the numbers below are in the repo.
+The v2 matrix analysis is in
+`reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md`, next to the raw
+outputs it is computed from. `npm run analyze:v2` regenerates it without API
+calls. The v1 raw outputs are not in the repo.
 
 ## Protocol overview
 
@@ -56,15 +56,15 @@ nor the raw outputs behind the numbers below are in the repo.
 ## Headline findings (v2 cross-corpus matrix, May 2026)
 
 - **Retrieval ≫ no retrieval.** Continuity beats baseline by 5+ points on
-  action alignment (Cohen's d = 8.94, p < 0.005) and 0.17 cosine units on
-  recall (d = 11.38).
-- **Per-query keying > blanket retrieval** by d = 5.83 (recall, p = 0.003).
+  action alignment (Cohen's d = 8.50, p < 0.005) and 0.17 cosine units on
+  recall (d = 10.76).
+- **Per-query keying > blanket retrieval** by d = 5.64 (recall, p = 0.002).
 - **Withdrawn: "timing does not matter".** The two conditions compared send
   identical prompts, so the near-zero difference came from the design. Whether
   injection timing matters is untested.
 - **Inter-judge replication (n=1,620 across two studies):** Spearman ρ ∈ [0.72,
   0.79], Cohen's κ ∈ [0.52, 0.56]. Continuity > baseline preserved in every
-  cell under both judges (Sonnet 2.30× lift, Gemini 1.82×).
+  cell under both judges (v2 matrix: Sonnet 2.30× lift, Gemini 1.75×).
 
 See the v6.4/v7.5 paper for full protocol, scoring rubrics, and limitations
 (small n, clean decision corpora, self-judging).

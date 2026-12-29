@@ -22,6 +22,7 @@ Outputs:
   benchmarks/reports/id-rag-parity-v2/experimental-gaps-analysis-v2.json
 """
 import json, math
+from datetime import date
 from pathlib import Path
 from collections import defaultdict
 
@@ -279,7 +280,7 @@ for cond in ALIGN_CONDITIONS:
 # Save JSON + write markdown
 # ════════════════════════════════════════════════════════════════════════════
 out = {
-    "generated_at": "2026-05-07",
+    "generated_at": date.today().isoformat(),
     "scope": "v2 cross-corpus matrix; corrected runners (entity-keyed in-loop on action-alignment + 4-condition recall with M2 ablation)",
     "missing_cells": missing_cells,
     "alignment_results": align_results,
@@ -301,7 +302,7 @@ def fmt_p(p):
 md = []
 md.append("# v2 Cross-Corpus Matrix — Analysis (Corrected Runners + M2 Ablation)")
 md.append("")
-md.append("**Generated:** 2026-05-07. Source: `benchmarks/reports/id-rag-parity-v2/`.")
+md.append(f"**Generated:** {date.today().isoformat()}. Source: `reports/id-rag-parity-v2/`.")
 md.append("")
 md.append(f"**Coverage:** {aa_cells}/12 action-alignment cells, {rt_cells}/12 recall-over-time cells.")
 if missing_cells:
@@ -408,13 +409,25 @@ for cond in ALIGN_CONDITIONS:
     md.append(f"| {cond} | {r['sonnet_judges_sonnet']:.2f} | {r['sonnet_judges_gpt4o']:.2f} | {r['sonnet_self_minus_xfer']:+.2f} | {r['n_sonnet_self']} |")
 md.append("")
 
-md.append("---")
+# Inter-judge agreement (written by re-judge-cross-corpus.py, if it has been run)
+md.append("## F. Inter-judge replication on v2 outputs")
 md.append("")
-md.append("## Outstanding work")
-md.append("")
-md.append("- **Inter-judge replication on v2 outputs.** The v2 action-alignment.json files have not yet been re-judged with Gemini. Existing inter-judge data (`inter-judge-cross-corpus.json` in id-rag-parity/, n=1080) is on v1 outputs and is no longer directly applicable to v2 numbers. Re-running re-judge-cross-corpus.py against v2 paths is the next step (~2h, ~$2).")
-if missing_cells:
-    md.append(f"- **Persistent 502 cell.** {missing_cells[0]} failed twice with OpenAI 502. The other 23 cells provide robust coverage; the missing recall datapoint affects 1 of 12 paired observations in the keying/timing contrasts.")
+ij_path = ROOT / "inter-judge-cross-corpus.json"
+ij = json.loads(ij_path.read_text()) if ij_path.exists() else {}
+if ij.get("stats"):
+    st = ij["stats"]
+    md.append(f"n = {st['n']} paired scores. Spearman rho = {st['spearman_rho']:.3f}, linear-weighted Cohen's kappa = {st['cohens_kappa_linear']:.3f} ({st['interpretation']}).")
+    md.append("")
+    md.append(f"Caveat: {ij['caveat']}")
+    md.append("")
+    md.append("| Condition | n | Sonnet | Gemini |")
+    md.append("|---|---|---|---|")
+    for cond in ALIGN_CONDITIONS:
+        ps = [p for p in ij["pairs"] if p["condition"] == cond]
+        if ps:
+            md.append(f"| {cond} | {len(ps)} | {mean([p['sonnet_score'] for p in ps]):.2f} | {mean([p['gemini_score'] for p in ps]):.2f} |")
+else:
+    md.append("Not run. Use `npm run rejudge:cross-corpus-v2`.")
 md.append("")
 
 (ROOT / "EXPERIMENTAL_GAPS_ANALYSIS_V2.md").write_text("\n".join(md))

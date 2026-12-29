@@ -59,7 +59,7 @@ npm run analyze:v2
 npm run rejudge:cross-corpus-v2
 ```
 
-The matrix runners have **overwrite guards** — re-running against a populated `reports/id-rag-parity-v2/` is a no-op by default. Set `FORCE=1` to override.
+The matrix runners have **overwrite guards** — re-running against a populated `reports/id-rag-parity-v2/` is a no-op by default. The May 2026 outputs are checked in there, so set `FORCE=1` to run the matrix yourself. That overwrites them locally.
 
 ### LongMemEval-S subsample (Gemini Flash, free-tier-friendly)
 
@@ -109,13 +109,15 @@ See `systems/README.md` for the adapter contract and an example BM25 implementat
 
 From the v2 cross-corpus matrix (n=12 cells, paired Wilcoxon). Read these with the limitations below:
 
-- **Retrieval >> no retrieval.** Action alignment Cohen's d = 8.94. Recall d = 11.38.
-- **Per-question targeted retrieval >> blanket retrieval.** Recall d = 5.83.
+- **Retrieval >> no retrieval.** Action alignment Cohen's d = 8.50. Recall d = 10.76.
+- **Per-question targeted retrieval >> blanket retrieval.** Recall d = 5.64.
+- **Entity-keyed retrieval did not beat full-prompt retrieval.** Action alignment differed by -0.08 points out of 10 (p = 0.16).
 - **Cross-judge robustness.** Sonnet ↔ Gemini-2.5-flash on n=1,080 paired scores: ρ = 0.722, κ = 0.558 (moderate agreement). Direction preserved across judges.
 
 From the LongMemEval-S subsample (n=50, GPT-4o re-judged):
 
-- **Baseline (no context): 14% accuracy. Continuity (BM25 top-5): 66% accuracy.** +52 pp lift.
+- **Baseline (no context): 14% accuracy. BM25 top-5, searched with the full question: 66%.** +52 pp lift.
+- **BM25 top-5, searched with extracted entities only (`continuity-in-loop`): 32%.** Entity extraction retrieved nothing for 20 of the 50 questions. On the other 30 it got 13 right, against 22 for full-question search.
 - Inter-judge (Gemini Flash vs GPT-4o) agreement 90%, κ = 0.774.
 - The baseline gets no context at all. This shows that retrieval beats nothing, not that it beats giving the model the full chat history.
 
@@ -125,9 +127,9 @@ From the LongMemEval-S subsample (n=50, GPT-4o re-judged):
 - **Injection timing is untested.** Earlier versions of this README said timing does not matter. The two conditions compared send identical prompts, so that result came from the design and has been withdrawn.
 - **Alignment scoring favors the retrieval conditions.** The judge scores each plan against the same decisions the agent was shown. The baseline agent never sees any.
 - **Alignment scores written plans, not code changes.**
-- **The raw reports behind these numbers are not in the repo.** `reports/` is gitignored, so the figures can't be checked without re-running.
+- **Effect sizes were corrected in December 2026.** Some cells were re-run after the original analysis, so the figures first published here (d = 8.94, 11.38 and 5.83) did not match the final raw data. The current ones do.
 
-Protocol details: `docs/methodology.md`.
+Raw outputs: `reports/id-rag-parity-v2/` and `reports/longmemeval/run-1/`. `npm run analyze:v2` recomputes the matrix statistics from them without API calls. Protocol details: `docs/methodology.md`.
 
 ---
 
@@ -147,7 +149,7 @@ runners/                 TypeScript + Python benchmark runners
   shared/                  BM25 retriever, LLM clients, fixture loader
 scripts/                 Bash drivers + Python subsampling
 systems/                 Bring-your-own retrieval adapters
-reports/                 Output directory (gitignored — regenerate locally)
+reports/                 May 2026 raw outputs; new files here are gitignored
 docs/methodology.md      Protocol details for each runner
 docs/reproducibility.md  End-to-end re-run instructions
 ```

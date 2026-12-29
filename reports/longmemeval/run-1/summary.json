@@ -1,0 +1,103 @@
+{
+  "by_condition": {
+    "baseline": {
+      "n": 50,
+      "accuracy": 0.04,
+      "parse_ok_rate": 1
+    },
+    "continuity-blanket": {
+      "n": 50,
+      "accuracy": 0.48,
+      "parse_ok_rate": 0.92
+    },
+    "continuity-in-loop": {
+      "n": 50,
+      "accuracy": 0.3,
+      "parse_ok_rate": 0.98
+    }
+  },
+  "by_condition_and_type": {
+    "baseline": {
+      "knowledge-update": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "multi-session": {
+        "n": 9,
+        "accuracy": 0.2222222222222222
+      },
+      "single-session-assistant": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "single-session-preference": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "single-session-user": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "temporal-reasoning": {
+        "n": 9,
+        "accuracy": 0
+      }
+    },
+    "continuity-blanket": {
+      "knowledge-update": {
+        "n": 8,
+        "accuracy": 0.375
+      },
+      "multi-session": {
+        "n": 9,
+        "accuracy": 0.2222222222222222
+      },
+      "single-session-assistant": {
+        "n": 8,
+        "accuracy": 0.875
+      },
+      "single-session-preference": {
+        "n": 8,
+        "accuracy": 0.5
+      },
+      "single-session-user": {
+        "n": 8,
+        "accuracy": 0.75
+      },
+      "temporal-reasoning": {
+        "n": 9,
+        "accuracy": 0.2222222222222222
+      }
+    },
+    "continuity-in-loop": {
+      "knowledge-update": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "multi-session": {
+        "n": 9,
+        "accuracy": 0.2222222222222222
+      },
+      "single-session-assistant": {
+        "n": 8,
+        "accuracy": 0.875
+      },
+      "single-session-preference": {
+        "n": 8,
+        "accuracy": 0.375
+      },
+      "single-session-user": {
+        "n": 8,
+        "accuracy": 0
+      },
+      "temporal-reasoning": {
+        "n": 9,
+        "accuracy": 0.3333333333333333
+      }
+    }
+  },
+  "per_condition_deltas": {
+    "continuity-blanket_minus_baseline": 0.44,
+    "continuity-in-loop_minus_baseline": 0.26
+  }
+}

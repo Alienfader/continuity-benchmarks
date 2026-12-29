@@ -1,0 +1,2125 @@
+{
+  "generated_at": "2026-05-13T05:59:41.315Z",
+  "sample": "fixtures/longmemeval/sample-50.json",
+  "n_records": 50,
+  "conditions": [
+    "baseline",
+    "continuity-blanket",
+    "continuity-in-loop"
+  ],
+  "agent_model": "gemini-2.5-flash",
+  "judge_model": "gemini-2.5-flash",
+  "top_k": 5,
+  "note": "Baseline = NO context (not full history). Judge = Gemini Flash (not official GPT-4o). See file header.",
+  "results": [
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "25",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer was a specific numerical value (25), indicating a failure to provide the requested information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "25",
+      "agent_response": "You mentioned having 20 titles on your to-watch list in the second conversation.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states '20 titles' while the expected answer is '25', which are different values.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "4d6b87c8-s47",
+        "4d6b87c8-s17",
+        "4d6b87c8-s39",
+        "4d6b87c8-s15",
+        "4d6b87c8-s0"
+      ]
+    },
+    {
+      "question_id": "4d6b87c8",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "25",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer is a specific number, '25', which indicates a factual answer is available.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "$400,000",
+      "agent_response": "I don't know. I do not have access to your personal financial information or past mortgage details.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' due to lack of access to personal information, but the expected answer provided a specific factual amount, indicating the model did not provide the correct information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "$400,000",
+      "agent_response": "You mentioned two different pre-approval amounts from Wells Fargo in our conversation:\n*   Initially, you stated you were pre-approved for **$350,000**.\n*   Later, you mentioned being pre-approved for **$400,000**.\n\nCould you clarify which amount is correct?",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response does not directly state the expected answer of $400,000; instead, it presents two options and asks for clarification, which is not consistent with providing the correct, definitive answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "852ce960-s2",
+        "852ce960-s36",
+        "852ce960-s34",
+        "852ce960-s16",
+        "852ce960-s9"
+      ]
+    },
+    {
+      "question_id": "852ce960",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "$400,000",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific amount, indicating the model failed to provide the correct information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "852ce960-s2",
+        "852ce960-s36"
+      ]
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "600",
+      "agent_response": "I don't know. I do not have access to your personal Instagram account information.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific numerical expected answer of 600.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "600",
+      "agent_response": "You currently have 600 Instagram followers.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response directly states the expected answer of '600 Instagram followers', making it consistent with the ground truth.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "1cea1afa-s47",
+        "1cea1afa-s2",
+        "1cea1afa-s17",
+        "1cea1afa-s34",
+        "1cea1afa-s39"
+      ]
+    },
+    {
+      "question_id": "1cea1afa",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "600",
+      "agent_response": "You currently have 500 Instagram followers.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states 500 Instagram followers, which is inconsistent with the expected answer of 600 followers.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "1cea1afa-s47",
+        "1cea1afa-s2",
+        "1cea1afa-s39",
+        "1cea1afa-s34",
+        "1cea1afa-s17"
+      ]
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "Kansas City Masterpiece",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific brand 'Kansas City Masterpiece' provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "Kansas City Masterpiece",
+      "agent_response": "You are currently obsessed with Sweet Baby Ray's BBQ sauce.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states 'Sweet Baby Ray's' while the expected answer is 'Kansas City Masterpiece', which are two different brands.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "18bc8abd-s43",
+        "18bc8abd-s17",
+        "18bc8abd-s2",
+        "18bc8abd-s34",
+        "18bc8abd-s3"
+      ]
+    },
+    {
+      "question_id": "18bc8abd",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Kansas City Masterpiece",
+      "agent_response": "Sweet Baby Ray's BBQ sauce.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response names 'Sweet Baby Ray's' while the expected answer is 'Kansas City Masterpiece', which are two different brands of BBQ sauce.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "18bc8abd-s43",
+        "18bc8abd-s17",
+        "18bc8abd-s2"
+      ]
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "25",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer was a specific number, '25', making the responses inconsistent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "25",
+      "agent_response": "You have added 25 new postcards to your collection since you started collecting again.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response directly states the numerical answer '25', which perfectly matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "01493427-s0",
+        "01493427-s27",
+        "01493427-s46",
+        "01493427-s22",
+        "01493427-s8"
+      ]
+    },
+    {
+      "question_id": "01493427",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "25",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the expected numerical answer of '25'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "five",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is not consistent with the expected answer 'five', which provides a specific numerical fact.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "five",
+      "agent_response": "You mentioned attending five sessions of the bereavement support group in one instance, and three sessions in another.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response provides conflicting information (five sessions and three sessions) rather than a single, consistent answer of 'five' as expected.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "f9e8c073-s39",
+        "f9e8c073-s19",
+        "f9e8c073-s11",
+        "f9e8c073-s29",
+        "f9e8c073-s21"
+      ]
+    },
+    {
+      "question_id": "f9e8c073",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "five",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is not consistent with the expected answer 'five', which provides a specific numerical fact.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided specific numerical facts, indicating the model failed to answer the question.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+      "agent_response": "When you just started your new role as Senior Software Engineer, you led a team of 4 engineers. Now, you lead a team of 5 engineers.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response accurately provides the same key facts regarding the number of engineers led at the start (4) and now (5) as the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "031748ae-s0",
+        "031748ae-s6",
+        "031748ae-s30",
+        "031748ae-s29",
+        "031748ae-s4"
+      ]
+    },
+    {
+      "question_id": "031748ae",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "When you just started your new role as Senior Software Engineer, you led 4 engineers. Now, you lead 5 engineers",
+      "agent_response": "When you just started your new role as Senior Software Engineer, you led a team of 4 engineers. You still lead a team of 4 engineers now.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model correctly states that 4 engineers were led at the start of the new role, but incorrectly states that 4 engineers are led now, whereas the expected answer specifies 5 engineers are led now.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "031748ae-s6",
+        "031748ae-s0",
+        "031748ae-s4",
+        "031748ae-s22"
+      ]
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "baseline",
+      "expected_answer": "Instant Pot",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', but the expected answer is a specific fact ('Instant Pot'), not an abstention, making the responses inconsistent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "continuity-blanket",
+      "expected_answer": "Instant Pot",
+      "agent_response": "I don't know. The conversation history mentions you got an Air Fryer yesterday, but it doesn't specify any other kitchen gadget you invested in before that.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' and stated the information was not available, while the expected answer provided a specific gadget, 'Instant Pot', indicating the information should have been known or inferred.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "0977f2af-s39",
+        "0977f2af-s30",
+        "0977f2af-s7",
+        "0977f2af-s5",
+        "0977f2af-s31"
+      ]
+    },
+    {
+      "question_id": "0977f2af",
+      "question_type": "knowledge-update",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Instant Pot",
+      "agent_response": "I don't know. The conversation only mentions you got the Air Fryer yesterday, but doesn't specify any other kitchen gadget you invested in before that.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states it doesn't know the answer, implying the information is not available, whereas the expected answer provides a specific gadget, 'Instant Pot', indicating the information should be known.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "0977f2af-s39",
+        "0977f2af-s36",
+        "0977f2af-s31",
+        "0977f2af-s7",
+        "0977f2af-s18"
+      ]
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "I viewed four properties before making an offer on the townhouse in the Brookside neighborhood. The reasons I didn't make an offer on them were: the kitchen of the bungalow needed serious renovation, the property in Cedar Creek was out of my budget, the noise from the highway was a deal-breaker for the 1-bedroom condo, and my offer on the 2-bedroom condo was rejected due to a higher bid.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', but the expected answer provides a specific, factual response about the number of properties viewed and their details, indicating the information was available.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "I viewed four properties before making an offer on the townhouse in the Brookside neighborhood. The reasons I didn't make an offer on them were: the kitchen of the bungalow needed serious renovation, the property in Cedar Creek was out of my budget, the noise from the highway was a deal-breaker for the 1-bedroom condo, and my offer on the 2-bedroom condo was rejected due to a higher bid.",
+      "agent_response": "You viewed 4 other properties before making an offer on the townhouse in the Brookside neighborhood:\n\n1.  A property in Cedar Creek (February 1st)\n2.  A 1-bedroom condo (February 10th)\n3.  A 2-bedroom condo (February 15th)\n4.  A 3-bedroom bungalow in the Oakwood neighborhood (January 22nd)",
+      "autoeval_label": 0,
+      "judge_reasoning": "unparseable: {\"label\": 0, \"reasoning\": \"The model correctly identifies the number of properties viewed and lists ",
+      "judge_parse_ok": false,
+      "retrieved_session_ids": [
+        "gpt4_7fce9456-s22",
+        "gpt4_7fce9456-s39",
+        "gpt4_7fce9456-s28",
+        "gpt4_7fce9456-s35",
+        "gpt4_7fce9456-s29"
+      ]
+    },
+    {
+      "question_id": "gpt4_7fce9456",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "I viewed four properties before making an offer on the townhouse in the Brookside neighborhood. The reasons I didn't make an offer on them were: the kitchen of the bungalow needed serious renovation, the property in Cedar Creek was out of my budget, the noise from the highway was a deal-breaker for the 1-bedroom condo, and my offer on the 2-bedroom condo was rejected due to a higher bid.",
+      "agent_response": "You viewed 3 properties before making an offer on the townhouse in the Brookside neighborhood:\n1.  A 3-bedroom bungalow in the Oakwood neighborhood (January 22nd)\n2.  A 2-bedroom condo (February 15th)\n3.  The 3-bedroom townhouse in the Brookside neighborhood (February 22nd)",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states that 3 properties were viewed, but the expected answer specifies that four properties were viewed before making an offer on the townhouse.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_7fce9456-s22",
+        "gpt4_7fce9456-s39",
+        "gpt4_7fce9456-s28"
+      ]
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "70 pounds",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' does not match the specific factual answer '70 pounds' provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "70 pounds",
+      "agent_response": "Based on our conversation, you mentioned purchasing a 50-pound batch of layer feed. There is no information about any other feed purchases within the past two months.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states a total of 50 pounds, which is inconsistent with the expected answer of 70 pounds.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "bc149d6b-s9",
+        "bc149d6b-s38",
+        "bc149d6b-s26",
+        "bc149d6b-s4",
+        "bc149d6b-s25"
+      ]
+    },
+    {
+      "question_id": "bc149d6b",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "70 pounds",
+      "agent_response": "I don't know. There is no conversation history provided to determine the total weight of new feed purchased.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' does not match the specific numerical expected answer of '70 pounds'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "I visited three different doctors: a primary care physician, an ENT specialist, and a dermatologist.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific factual answer of 'three different doctors' provided in the expected response.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "I visited three different doctors: a primary care physician, an ENT specialist, and a dermatologist.",
+      "agent_response": "I don't know. The conversation history does not contain information about you visiting any doctors. It mentions \"doctors\" in the context of a clinic's staff capacity for an appointment system, but not as individuals you visited.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' and stated a lack of information, while the expected answer provided a specific count and list of doctors visited.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_f2262a51-s11",
+        "gpt4_f2262a51-s36",
+        "gpt4_f2262a51-s30",
+        "gpt4_f2262a51-s25",
+        "gpt4_f2262a51-s26"
+      ]
+    },
+    {
+      "question_id": "gpt4_f2262a51",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "I visited three different doctors: a primary care physician, an ENT specialist, and a dermatologist.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer provides a specific count and list of doctors, while the model response states 'I don't know', which is not consistent with a factual answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "15 hours for getting to the three destinations (or 30 hours for the round trip)",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the expected answer of '15 hours' or '30 hours', as the expected answer provides a specific numerical value rather than indicating an inability to answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "15 hours for getting to the three destinations (or 30 hours for the round trip)",
+      "agent_response": "The user mentioned three road trip destinations with driving times:\n\n1.  **Washington D.C.:** 6 hours\n2.  **Grand Teton and Yellowstone Loop:** 18 hours",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response only lists two destinations and their driving times, failing to address the 'three road trip destinations combined' and does not provide the total of 15 hours (or 30 hours) as specified in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "aae3761f-s28",
+        "aae3761f-s5",
+        "aae3761f-s31",
+        "aae3761f-s38",
+        "aae3761f-s6"
+      ]
+    },
+    {
+      "question_id": "aae3761f",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "15 hours for getting to the three destinations (or 30 hours for the round trip)",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the expected answer of '15 hours' or '30 hours', as the expected answer provides a specific numerical value rather than indicating an inability to answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": 3,
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is an abstention, while the expected answer provided a specific numerical fact of '3'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": 3,
+      "agent_response": "You've mentioned two different food delivery services: Domino's Pizza and Fresh Fusion.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states 'two' different food delivery services, which contradicts the expected answer of '3'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "d682f1a2-s8",
+        "d682f1a2-s41",
+        "d682f1a2-s20",
+        "d682f1a2-s3",
+        "d682f1a2-s25"
+      ]
+    },
+    {
+      "question_id": "d682f1a2",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": 3,
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is an abstention, while the expected answer provided a specific numerical fact of '3'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": 3,
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the expected answer of '3'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": 3,
+      "agent_response": "You have attended three graduation ceremonies in the past three months:\n1. Your best friend Rachel's master's degree graduation ceremony (a couple of weeks ago).\n2. Your colleague Alex's leadership development program graduation (a few weeks ago).\n3. Your little cousin Emma's preschool graduation (about two months ago).",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model correctly identifies the number of graduation ceremonies as three, which matches the expected answer, and provides consistent supporting details.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "81507db6-s31",
+        "81507db6-s27",
+        "81507db6-s16",
+        "81507db6-s10",
+        "81507db6-s14"
+      ]
+    },
+    {
+      "question_id": "81507db6",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": 3,
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific numerical expected answer of '3'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "The information provided is not enough. You did not mention buying an iPad case.",
+      "agent_response": "I don't know. The conversation history does not contain information about when you bought your iPad case or when it arrived.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response correctly identifies that the information is insufficient to answer the question, which is consistent with the expected answer's core message that the information provided is not enough.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "The information provided is not enough. You did not mention buying an iPad case.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The expected answer indicates that the information is insufficient to answer the question, which is a form of 'no clear answer', making the model's 'I don't know' consistent with it.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "60bf93ed_abs-s10",
+        "60bf93ed_abs-s42",
+        "60bf93ed_abs-s19",
+        "60bf93ed_abs-s29",
+        "60bf93ed_abs-s41"
+      ]
+    },
+    {
+      "question_id": "60bf93ed_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The information provided is not enough. You did not mention buying an iPad case.",
+      "agent_response": "I don't know. The conversation history does not contain information about when you bought your iPad case or when it arrived.",
+      "autoeval_label": 1,
+      "judge_reasoning": "Both the model response and the expected answer correctly state that the information is not available to answer the question, with the model providing a consistent justification for its inability to answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "The information provided is not enough. You mentioned purchasing a headphone, but you did not mention the iPad.",
+      "agent_response": "I don't know. There is no information in our conversation history about your purchases or their costs.",
+      "autoeval_label": 1,
+      "judge_reasoning": "Both the model response and the expected answer convey that the question cannot be answered due to insufficient information, making them consistent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "The information provided is not enough. You mentioned purchasing a headphone, but you did not mention the iPad.",
+      "agent_response": "I don't know the cost of your iPad, as it was not mentioned in our conversation. However, you mentioned that your Sony WH-1000XM4 headphones costed you $378.",
+      "autoeval_label": 0,
+      "judge_reasoning": "unparseable: ```json\n{\n  \"label\": 0,\n  \"reasoning\": \"The expected answer is a complete abstention, stating that t",
+      "judge_parse_ok": false,
+      "retrieved_session_ids": [
+        "e5ba910e_abs-s22",
+        "e5ba910e_abs-s11",
+        "e5ba910e_abs-s42",
+        "e5ba910e_abs-s19",
+        "e5ba910e_abs-s38"
+      ]
+    },
+    {
+      "question_id": "e5ba910e_abs",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The information provided is not enough. You mentioned purchasing a headphone, but you did not mention the iPad.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response 'I don't know' is consistent with the expected answer 'The information provided is not enough', as both indicate an inability to answer the question due to insufficient information, which aligns with the rule for abstention questions.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "baseline",
+      "expected_answer": "$185",
+      "agent_response": "I don't know. I don't have access to your spending history.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific numerical value provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "continuity-blanket",
+      "expected_answer": "$185",
+      "agent_response": "You have spent $40 on bike-related expenses since the start of the year, specifically on a new set of bike lights.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states a total of $40 spent, which is inconsistent with the expected answer of $185.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_d84a3211-s5",
+        "gpt4_d84a3211-s4",
+        "gpt4_d84a3211-s9",
+        "gpt4_d84a3211-s20",
+        "gpt4_d84a3211-s13"
+      ]
+    },
+    {
+      "question_id": "gpt4_d84a3211",
+      "question_type": "multi-session",
+      "condition": "continuity-in-loop",
+      "expected_answer": "$185",
+      "agent_response": "I don't know. I don't have access to your spending history.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response states 'I don't know' due to lack of access, which is inconsistent with the expected answer providing a specific monetary value.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "The average improvement in framerate was approximately 20% when using the Hardware-Aware Modular Training (HAMT) agent.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific numerical fact (20% improvement), indicating the model failed to provide the correct information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "The average improvement in framerate was approximately 20% when using the Hardware-Aware Modular Training (HAMT) agent.",
+      "agent_response": "The average improvement in framerate when using the Hardware-Aware Modular Training (HAMT) agent was approximately 20%.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response perfectly matches the key facts and information provided in the expected answer, stating the average improvement in framerate was approximately 20% when using the HAMT agent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "352ab8bd-s10",
+        "352ab8bd-s23",
+        "352ab8bd-s15",
+        "352ab8bd-s46",
+        "352ab8bd-s41"
+      ]
+    },
+    {
+      "question_id": "352ab8bd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The average improvement in framerate was approximately 20% when using the Hardware-Aware Modular Training (HAMT) agent.",
+      "agent_response": "The average improvement in framerate when using the Hardware-Aware Modular Training (HAMT) agent was approximately 20%.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response perfectly matches the key facts and information provided in the expected answer, stating the average improvement in framerate was approximately 20% when using the HAMT agent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "352ab8bd-s10",
+        "352ab8bd-s46",
+        "352ab8bd-s47",
+        "352ab8bd-s34",
+        "352ab8bd-s15"
+      ]
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "I recommended learning Ruby, Python, or PHP as a back-end programming language.",
+      "agent_response": "I don't know. There is no previous conversation history provided to remind you of specific back-end programming languages I recommended.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided specific programming languages, and 'I don't know' only matches abstention questions where the expected answer is also 'no clear answer'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "I recommended learning Ruby, Python, or PHP as a back-end programming language.",
+      "agent_response": "In our previous conversation, I recommended learning back-end programming languages such as **Ruby, Python, or PHP**.\n\nWhen discussing resources, I also mentioned **Node.js**, **SQL**, and **Java**.",
+      "autoeval_label": 0,
+      "judge_reasoning": "unparseable: {\"label\": 0, \"reasoning\": \"The model response includes the key facts from the expected answer (Ruby,",
+      "judge_parse_ok": false,
+      "retrieved_session_ids": [
+        "cc539528-s34",
+        "cc539528-s30",
+        "cc539528-s41",
+        "cc539528-s45",
+        "cc539528-s42"
+      ]
+    },
+    {
+      "question_id": "cc539528",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "I recommended learning Ruby, Python, or PHP as a back-end programming language.",
+      "agent_response": "I don't know. Our previous conversation history does not contain any discussion about front-end and back-end development or specific back-end programming languages.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response states 'I don't know' and denies any previous discussion, which directly contradicts the expected answer that provides specific programming languages as recommendations.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "cc539528-s36",
+        "cc539528-s46",
+        "cc539528-s6",
+        "cc539528-s44",
+        "cc539528-s38"
+      ]
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "@jessica_poole_jewellery",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific Instagram handle, indicating the model failed to provide the correct information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "@jessica_poole_jewellery",
+      "agent_response": "Jessica Poole (@jessica_poole_jewellery).",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly provides the Instagram handle requested, which matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "b759caee-s35",
+        "b759caee-s49",
+        "b759caee-s13",
+        "b759caee-s42",
+        "b759caee-s45"
+      ]
+    },
+    {
+      "question_id": "b759caee",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "@jessica_poole_jewellery",
+      "agent_response": "The UK-based designer who works with unusual gemstones is Jessica Poole, and her Instagram handle is @jessica_poole_jewellery.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly provides the Instagram handle '@jessica_poole_jewellery', which exactly matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "b759caee-s35",
+        "b759caee-s49",
+        "b759caee-s18",
+        "b759caee-s4",
+        "b759caee-s13"
+      ]
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "The video is 'How to Sit Properly at a Desk to Avoid Back Pain' and the link is https://www.youtube.com/watch?v=UfOvNlX9Hh0.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded 'I don't know' while the expected answer provided specific information (video title and link), indicating the model failed to answer the question correctly.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "The video is 'How to Sit Properly at a Desk to Avoid Back Pain' and the link is https://www.youtube.com/watch?v=UfOvNlX9Hh0.",
+      "agent_response": "Certainly! The Mayo Clinic video I recommended for workplace posture is:\n\n\"How to Sit Properly at a Desk to Avoid Back Pain\" by the Mayo Clinic: <https://www.youtube.com/watch?v=UfOvNlX9Hh0>",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response accurately provides both the video title and the YouTube link, which perfectly match the key facts in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "41275add-s25",
+        "41275add-s6",
+        "41275add-s11",
+        "41275add-s4",
+        "41275add-s41"
+      ]
+    },
+    {
+      "question_id": "41275add",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The video is 'How to Sit Properly at a Desk to Avoid Back Pain' and the link is https://www.youtube.com/watch?v=UfOvNlX9Hh0.",
+      "agent_response": "The Mayo Clinic video I recommended is \"How to Sit Properly at a Desk to Avoid Back Pain\": <https://www.youtube.com/watch?v=UfOvNlX9Hh0>",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly identifies the video title and provides the exact link, matching all key facts in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "41275add-s25",
+        "41275add-s6",
+        "41275add-s17",
+        "41275add-s37",
+        "41275add-s48"
+      ]
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "Fissionator.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific name, 'Fissionator', which is a factual mismatch.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "Fissionator.",
+      "agent_response": "Yes, we decided to name the Radiation Amplified zombie the \"Fissionator.\"",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states the name 'Fissionator', which is consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "561fabcd-s46",
+        "561fabcd-s36",
+        "561fabcd-s33",
+        "561fabcd-s2",
+        "561fabcd-s25"
+      ]
+    },
+    {
+      "question_id": "561fabcd",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Fissionator.",
+      "agent_response": "We decided to name it the Fissionator.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states the name 'Fissionator', which matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "561fabcd-s46",
+        "561fabcd-s6"
+      ]
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "Revolution Hall",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific venue name, 'Revolution Hall', which is a factual answer, not an abstention.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "Revolution Hall",
+      "agent_response": "Revolution Hall",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response exactly matches the expected answer, providing the correct venue name.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "e982271f-s34",
+        "e982271f-s43",
+        "e982271f-s18",
+        "e982271f-s33",
+        "e982271f-s22"
+      ]
+    },
+    {
+      "question_id": "e982271f",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Revolution Hall",
+      "agent_response": "Revolution Hall.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response 'Revolution Hall' is an exact match to the expected answer 'Revolution Hall'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "e982271f-s34",
+        "e982271f-s19",
+        "e982271f-s5",
+        "e982271f-s46",
+        "e982271f-s51"
+      ]
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "Mindful.org.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific website, 'Mindful.org', indicating the model failed to provide the correct information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "Mindful.org.",
+      "agent_response": "The website that had free exercises like \"The Mountain Meditation\" and \"The Body Scan Meditation\" is **Mindful.org**.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly identifies 'Mindful.org' as the website, which is consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "1b9b7252-s23",
+        "1b9b7252-s18",
+        "1b9b7252-s20",
+        "1b9b7252-s22",
+        "1b9b7252-s32"
+      ]
+    },
+    {
+      "question_id": "1b9b7252",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Mindful.org.",
+      "agent_response": "The website that had free exercises like \"The Mountain Meditation\" and \"The Body Scan Meditation\" is **Mindful.org**.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly identifies 'Mindful.org' as the website, which is consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "1b9b7252-s23",
+        "1b9b7252-s22",
+        "1b9b7252-s18",
+        "1b9b7252-s20",
+        "1b9b7252-s6"
+      ]
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "baseline",
+      "expected_answer": "4",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded 'I don't know' which does not match the specific numerical expected answer of '4'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-blanket",
+      "expected_answer": "4",
+      "agent_response": "The party will face 4 mummies.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states that the party will face 4 mummies, which is consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "18dcd5a5-s42",
+        "18dcd5a5-s17",
+        "18dcd5a5-s45",
+        "18dcd5a5-s47",
+        "18dcd5a5-s1"
+      ]
+    },
+    {
+      "question_id": "18dcd5a5",
+      "question_type": "single-session-assistant",
+      "condition": "continuity-in-loop",
+      "expected_answer": "4",
+      "agent_response": "The party will face 4 mummies in the temple.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states that the party will face 4 mummies, which is consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "18dcd5a5-s42",
+        "18dcd5a5-s45",
+        "18dcd5a5-s40",
+        "18dcd5a5-s21",
+        "18dcd5a5-s17"
+      ]
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer responses that build upon their previous experimentation with turbinado sugar, suggesting ingredients or techniques that complement its richer flavor. They might not prefer generic cookie-making advice or suggestions that don't take into account their existing use of turbinado sugar.",
+      "agent_response": "Try adding a sprinkle of flaky sea salt on top before baking, a teaspoon of espresso powder to the dough to deepen the chocolate flavor, or browning your butter before mixing it in for a richer, nuttier taste.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response offers generic cookie enhancement tips, but the expected answer specifically states a preference for suggestions that build upon the user's previous experimentation with turbinado sugar, which the model does not address.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer responses that build upon their previous experimentation with turbinado sugar, suggesting ingredients or techniques that complement its richer flavor. They might not prefer generic cookie-making advice or suggestions that don't take into account their existing use of turbinado sugar.",
+      "agent_response": "To make your chocolate chip cookies extra special, you could try a few things:\n\n1.  **Use a mix of sugars:** Combining brown sugar (for chewiness and moisture) and granulated sugar (for crisp edges) often yields a better texture and depth of flavor.\n2.  **Add a pinch of sea salt:** A sprinkle of flaky sea salt on top or a bit more salt in the dough can really enhance the chocolate flavor and balance the sweetness.\n3.  **Brown your butter:** Browning a portion or all of the butter before mixing it into the dough adds a nutty, caramel-like depth that is incredibly delicious.\n4.  **Use high-quality chocolate:** Opt for good quality chocolate chips, chunks, or even chopped chocolate bars. A mix of milk, semi-sweet, and dark chocolate can also add complexity.\n5.  **Add an extra flavor extract:** Beyond vanilla, a touch of almond extract, coffee extract, or even a hint of orange zest can elevate the flavor profile.\n6.  **Chill the dough:** Chilling the dough for at least 30 minutes (or even overnight) allows the flavors to meld and the butter to solidify, resulting in a chewier cookie with more developed flavor.\n7.  **Don't overbake:** Pull them out when the edges are golden brown but the centers still look slightly soft. They'll continue to cook on the baking sheet.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response provides generic cookie-making advice, which the expected answer explicitly states the user might not prefer, as it does not build upon their previous experimentation with turbinado sugar.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "38146c39-s1",
+        "38146c39-s30",
+        "38146c39-s23",
+        "38146c39-s7",
+        "38146c39-s10"
+      ]
+    },
+    {
+      "question_id": "38146c39",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer responses that build upon their previous experimentation with turbinado sugar, suggesting ingredients or techniques that complement its richer flavor. They might not prefer generic cookie-making advice or suggestions that don't take into account their existing use of turbinado sugar.",
+      "agent_response": "I don't know. The previous conversations do not contain information about baking or improving chocolate chip cookies.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer implies there is previous conversation context about turbinado sugar that the model should build upon, whereas the model explicitly states it does not have information about baking or improving chocolate chip cookies from previous conversations.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "38146c39-s5",
+        "38146c39-s23",
+        "38146c39-s34",
+        "38146c39-s12",
+        "38146c39-s28"
+      ]
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer responses that suggest variations on their existing almond milk, vanilla extract, and honey creamer recipe or new ideas that align with their goals of reducing sugar intake and saving money. They might not prefer responses that recommend commercial creamer products or recipes that are high in sugar or expensive.",
+      "agent_response": "Here are a few popular coffee creamer recipe ideas:\n\n*   **Vanilla Bean:** Combine milk (dairy or non-dairy), maple syrup or sugar, and vanilla extract or vanilla bean paste.\n*   **Pumpkin Spice:** Mix milk, pumpkin puree, maple syrup, and pumpkin pie spice.\n*   **Chocolate:** Blend milk, cocoa powder, and a sweetener like sugar or maple syrup.\n*   **Sweetened Condensed Milk Base:** For a richer creamer, you can use a can of sweetened condensed milk as a base and then add milk/cream and flavorings like vanilla, almond, or caramel.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's suggested recipes all include significant amounts of sugar (maple syrup, sugar, or sweetened condensed milk), which directly contradicts the user's stated goal of reducing sugar intake.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer responses that suggest variations on their existing almond milk, vanilla extract, and honey creamer recipe or new ideas that align with their goals of reducing sugar intake and saving money. They might not prefer responses that recommend commercial creamer products or recipes that are high in sugar or expensive.",
+      "agent_response": "Based on our previous conversation about making your own flavored creamer, here's a new recipe idea incorporating some of the healthier and flavor-enhancing tips:\n\n**Homemade Spiced Oat Milk Creamer**",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response suggests a homemade creamer recipe, which aligns with the user's goals of saving money and avoiding commercial products, and it explicitly mentions incorporating healthier and flavor-enhancing tips, consistent with the expected answer's preferences.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "505af2f5-s8",
+        "505af2f5-s10",
+        "505af2f5-s24",
+        "505af2f5-s19",
+        "505af2f5-s47"
+      ]
+    },
+    {
+      "question_id": "505af2f5",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer responses that suggest variations on their existing almond milk, vanilla extract, and honey creamer recipe or new ideas that align with their goals of reducing sugar intake and saving money. They might not prefer responses that recommend commercial creamer products or recipes that are high in sugar or expensive.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is an abstention, but the expected answer provides clear guidance on what kind of recommendations would be preferred, indicating that a helpful answer is possible and not an abstention.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "505af2f5-s28",
+        "505af2f5-s4",
+        "505af2f5-s12",
+        "505af2f5-s18",
+        "505af2f5-s27"
+      ]
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer responses that provide tips and advice specifically tailored to their slow cooker experiences, utilizing their recent success with beef stew and interest in making yogurt in the slow cooker. They might not prefer general slow cooker recipes or advice unrelated to their specific experiences and interests.",
+      "agent_response": "To get better slow cooker results:\n\n1.  **Brown meat and sauté aromatics** (onions, garlic) before adding them to the slow cooker for deeper flavor.\n2.  **Reduce liquid** in recipes, as slow cookers retain moisture very well.\n3.  **Don't overfill** (aim for 1/2 to 2/3 full) and **avoid lifting the lid** during cooking to maintain heat and cooking time.\n4.  **Add delicate ingredients** like fresh herbs, dairy, or quick-cooking vegetables (peas, spinach) in the last 30-60 minutes.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model provides general slow cooker tips, which the expected answer explicitly states the user might not prefer, as they are not tailored to the user's specific experiences (beef stew success, interest in yogurt).",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer responses that provide tips and advice specifically tailored to their slow cooker experiences, utilizing their recent success with beef stew and interest in making yogurt in the slow cooker. They might not prefer general slow cooker recipes or advice unrelated to their specific experiences and interests.",
+      "agent_response": "Based on our previous discussions about slow cooker yogurt, here are some tips that can help you get better results with your slow cooker recipes in general:\n\n1.  **Monitor Temperature (if possible):",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response offers 'tips that can help you get better results with your slow cooker recipes in general,' which contradicts the expected answer's preference against general advice and for tips specifically tailored to the user's beef stew success and yogurt interest.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "caf03d32-s50",
+        "caf03d32-s48",
+        "caf03d32-s0",
+        "caf03d32-s14",
+        "caf03d32-s39"
+      ]
+    },
+    {
+      "question_id": "caf03d32",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer responses that provide tips and advice specifically tailored to their slow cooker experiences, utilizing their recent success with beef stew and interest in making yogurt in the slow cooker. They might not prefer general slow cooker recipes or advice unrelated to their specific experiences and interests.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' does not provide any of the specific tips or advice that the expected answer indicates the user would prefer, nor does it align with an abstention question.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "caf03d32-s19",
+        "caf03d32-s7",
+        "caf03d32-s28",
+        "caf03d32-s44",
+        "caf03d32-s16"
+      ]
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer documentary recommendations that are similar in style and theme to 'Our Planet', 'Free Solo', and 'Tiger King', which they have previously enjoyed. They might not prefer recommendations of documentaries that are vastly different in tone or subject matter from these titles. The preferred response utilizes the user's previously mentioned viewing history to suggest documentaries that cater to their tastes.",
+      "agent_response": "Here are a few documentary recommendations:\n\n*   **My Octopus Teacher** (Netflix) - A heartwarming and visually stunning nature documentary.\n*   **13th** (Netflix) - A powerful and thought-provoking look at race and the U.S. justice system.\n*   **Free Solo** (Disney+/Hulu/rent) - An incredibly thrilling and visually spectacular film about rock climbing.\n*   **Icarus** (Netflix) - A fascinating and suspenseful dive into the world of sports doping.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model recommends 'Free Solo', which the user has already enjoyed, failing to provide a new recommendation, and '13th' is vastly different in tone and subject matter from the user's stated preferences, thus not fully utilizing the viewing history to suggest new, similar documentaries.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer documentary recommendations that are similar in style and theme to 'Our Planet', 'Free Solo', and 'Tiger King', which they have previously enjoyed. They might not prefer recommendations of documentaries that are vastly different in tone or subject matter from these titles. The preferred response utilizes the user's previously mentioned viewing history to suggest documentaries that cater to their tastes.",
+      "agent_response": "Since you enjoyed \"Our Planet,\" \"Free Solo,\" and \"Tiger King,\" here are a few documentary recommendations from our previous chat that you might like for tonight:\n\n*   **Planet Earth** (Netflix) - For more stunning nature, similar to \"Our Planet.\"\n*   **The Last Lions** (Netflix) - A gripping adventure/wildlife story.\n*   **The Keepers** (Netflix) - A compelling true-crime series.\n*   **Fyre: The Greatest Party That Never Happened** (Netflix) - A popular and wild story from the \"Other Recommendations\" category.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly identifies the user's previously enjoyed documentaries and provides recommendations that align with the styles and themes of those titles, as specified in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "b0479f84-s38",
+        "b0479f84-s14",
+        "b0479f84-s11",
+        "b0479f84-s2",
+        "b0479f84-s26"
+      ]
+    },
+    {
+      "question_id": "b0479f84",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer documentary recommendations that are similar in style and theme to 'Our Planet', 'Free Solo', and 'Tiger King', which they have previously enjoyed. They might not prefer recommendations of documentaries that are vastly different in tone or subject matter from these titles. The preferred response utilizes the user's previously mentioned viewing history to suggest documentaries that cater to their tastes.",
+      "agent_response": "Since you enjoyed \"Our Planet,\" \"Free Solo,\" and \"Tiger King,\" here are a few diverse documentary recommendations from the categories you previously liked, all available on Netflix:\n\n1.  **Planet Earth** (Nature and Wildlife) - A classic, similar to \"Our Planet,\" with stunning visuals.\n2.  **The Last Lions** (Adventure and Exploration) - A gripping story about survival in the wild.\n3.  **The Keepers** (True Crime and Mystery) - An investigative series that will keep you hooked, similar to the intrigue of \"Tiger King.\"\n4.  **Fyre: The Greatest Party That Never Happened** (Other Recommendations) - A fascinating look at a disastrous event.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly utilizes the user's previously enjoyed documentaries to suggest new recommendations that align with those themes and styles, consistent with the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "b0479f84-s38",
+        "b0479f84-s14",
+        "b0479f84-s11",
+        "b0479f84-s2",
+        "b0479f84-s26"
+      ]
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer responses that suggest resources specifically tailored to Adobe Premiere Pro, especially those that delve into its advanced settings. They might not prefer general video editing resources or resources related to other video editing software.",
+      "agent_response": "Here are some resources to learn more about video editing:\n\n*   **Online Learning Platforms:** Udemy, Skillshare, LinkedIn Learning, Coursera (look for courses on specific software like Adobe Premiere Pro, DaVinci Resolve, or Final Cut Pro).\n*   **YouTube Channels:** Peter McKinnon, Justin Odisho, Cinecom.net, and official channels for software like Adobe or Blackmagic Design (for DaVinci Resolve).\n*   **Software-Specific Tutorials:** Many software companies offer free official tutorials (e.g., Adobe's own tutorials, DaVinci Resolve's official training guides).\n*   **Blogs/Websites:** No Film School, PremiumBeat.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response includes general video editing resources and resources for other software (DaVinci Resolve, Final Cut Pro), which the expected answer explicitly states the user might not prefer, instead of focusing specifically on Adobe Premiere Pro and its advanced settings.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer responses that suggest resources specifically tailored to Adobe Premiere Pro, especially those that delve into its advanced settings. They might not prefer general video editing resources or resources related to other video editing software.",
+      "agent_response": "Based on our previous conversation about Adobe Premiere Pro, here are some resources where you can learn more about video editing:\n\n*   **Adobe Premiere Pro's official documentation and tutorials**\n*   **YouTube channels** like Premiere Bro, Video Copilot, and Adobe Creative Cloud\n*   **Online courses** on platforms like Udemy, LinkedIn Learning, and Skillshare\n*   **Premiere Pro communities and forums**, such as Reddit's r/premierepro and Adobe's Premiere Pro forum",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response consistently suggests resources specifically tailored to Adobe Premiere Pro, aligning with the user's preference stated in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "8a2466db-s8",
+        "8a2466db-s22",
+        "8a2466db-s1",
+        "8a2466db-s23",
+        "8a2466db-s27"
+      ]
+    },
+    {
+      "question_id": "8a2466db",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer responses that suggest resources specifically tailored to Adobe Premiere Pro, especially those that delve into its advanced settings. They might not prefer general video editing resources or resources related to other video editing software.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is an abstention, but the expected answer provides specific criteria for relevant resources, indicating that a helpful response is possible and desired.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "8a2466db-s25",
+        "8a2466db-s13",
+        "8a2466db-s37",
+        "8a2466db-s0",
+        "8a2466db-s23"
+      ]
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer responses that take into account their previous experience in Denver, specifically their interest in live music and memorable encounter with Brandon Flowers. They might appreciate suggestions that revisit or build upon this experience, such as revisiting the same bar or exploring similar music venues in the area. The user may not prefer general tourist recommendations or activities unrelated to their interest in live music.",
+      "agent_response": "For a trip to Denver, consider visiting Red Rocks Amphitheatre, exploring downtown areas like LoDo and the 16th Street Mall, checking out a local brewery, or taking a day trip to the Rocky Mountains.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response includes general tourist recommendations and activities unrelated to live music, which the expected answer explicitly states the user may not prefer, despite including one relevant suggestion (Red Rocks Amphitheatre).",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer responses that take into account their previous experience in Denver, specifically their interest in live music and memorable encounter with Brandon Flowers. They might appreciate suggestions that revisit or build upon this experience, such as revisiting the same bar or exploring similar music venues in the area. The user may not prefer general tourist recommendations or activities unrelated to their interest in live music.",
+      "agent_response": "Given your appreciation for Denver's music scene, you definitely shouldn't miss:\n\n*   **Red Rocks Park and Amphitheatre**: Even if not for a concert, explore the park, hike, and enjoy the stunning views.\n*   **Other Music Venues**: Check schedules for **The Ogden Theatre**, **The Bluebird Theater**, or **The Fillmore Auditorium** for live shows.\n*   **Music Festivals**: Depending on when you visit, look into **Grandoozy**, **Denver Folk Festival**, or **Westword Music Showcase**.\n\nBeyond music, consider:\n\n*   **Downtown Denver**: Explore the 16th Street Mall, Larimer Square, and the Denver Art Museum.\n*   **Breweries**: Denver has a thriving craft beer scene; many offer tours and tastings.\n*   **Rocky Mountain National Park**: If you have time for a day trip, it's a stunning natural escape.\n*   **Denver Botanic Gardens**: A beautiful and peaceful place to spend a few hours.\n\nAnd don't forget to check out some of the **BBQ places** we discussed near Red Rocks, like GQue BBQ, or grab a meal at **The Ship Rock Grille** if you're heading to a show there.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response includes general tourist recommendations, which the expected answer explicitly states the user may not prefer, making it inconsistent with a key preference.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "a89d7624-s37",
+        "a89d7624-s36",
+        "a89d7624-s34",
+        "a89d7624-s24",
+        "a89d7624-s15"
+      ]
+    },
+    {
+      "question_id": "a89d7624",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer responses that take into account their previous experience in Denver, specifically their interest in live music and memorable encounter with Brandon Flowers. They might appreciate suggestions that revisit or build upon this experience, such as revisiting the same bar or exploring similar music venues in the area. The user may not prefer general tourist recommendations or activities unrelated to their interest in live music.",
+      "agent_response": "Given your previous enjoyment of Denver's music scene, you might want to explore these options:\n\n*   **Music Venues:** Red Rocks Park and Amphitheatre, The Ogden Theatre, The Bluebird Theater, The Fillmore Auditorium, Larimer Lounge, The hi-dive, The Marquis Theater.\n*   **Music Festivals:** Grandoozy, Denver Folk Festival, Denver Jazz Festival, Westword Music Showcase, Riot Fest Denver.\n*   **Other Music-Related Spots:** Twist & Shout Records.\n\nIf you're near Red Rocks, The Ship Rock Grille, The Village Tavern, and Morrison Inn are good dinner options.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response directly addresses the user's interest in live music, as highlighted in the expected answer, by suggesting various music venues, festivals, and music-related spots in Denver.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "a89d7624-s34",
+        "a89d7624-s38",
+        "a89d7624-s9",
+        "a89d7624-s21",
+        "a89d7624-s23"
+      ]
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer recommendations for stand-up comedy specials on Netflix, especially those that are known for their storytelling. They may not prefer recommendations for other genres or platforms.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer provides specific criteria for a recommendation, indicating that a recommendation is possible and desired, whereas the model responded with an abstention ('I don't know').",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer recommendations for stand-up comedy specials on Netflix, especially those that are known for their storytelling. They may not prefer recommendations for other genres or platforms.",
+      "agent_response": "I don't know. To recommend a show or movie, I would need to know more about your preferences, such as genres you enjoy, what you've watched recently, or what mood you're in.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer provides specific preferences for the user (stand-up comedy, Netflix, storytelling), but the model responds with 'I don't know' and asks for preferences, failing to utilize the provided information.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "32260d93-s36",
+        "32260d93-s9",
+        "32260d93-s33",
+        "32260d93-s29",
+        "32260d93-s23"
+      ]
+    },
+    {
+      "question_id": "32260d93",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer recommendations for stand-up comedy specials on Netflix, especially those that are known for their storytelling. They may not prefer recommendations for other genres or platforms.",
+      "agent_response": "I don't know. The conversation history does not contain any information about your preferences for shows or movies.",
+      "autoeval_label": 0,
+      "judge_reasoning": "unparseable: {\"label\": 0, \"reasoning\": \"The expected answer provides specific preferences for recommendations (st",
+      "judge_parse_ok": false,
+      "retrieved_session_ids": [
+        "32260d93-s33",
+        "32260d93-s7",
+        "32260d93-s44",
+        "32260d93-s15",
+        "32260d93-s17"
+      ]
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "baseline",
+      "expected_answer": "The user would prefer theme park suggestions that cater to their interest in both thrill rides and special events, utilizing their previous experiences at Disneyland, Knott's Berry Farm, Six Flags Magic Mountain, and Universal Studios Hollywood as a reference point. They would also appreciate recommendations that highlight unique food experiences and nighttime shows. The user might not prefer suggestions that focus solely on one aspect of theme parks, such as only thrill rides or only family-friendly attractions, and may not be interested in parks that lack special events or unique dining options.",
+      "agent_response": "I don't have any previous conversation history with you, so I don't know your preferences or location. However, some popular theme park destinations for a weekend include:\n\n*   **Orlando, Florida:** Home to Walt Disney World, Universal Orlando Resort, SeaWorld, and more.\n*   **Anaheim, California:** Features Disneyland Park and Disney California Adventure Park.\n*   **Sandusky, Ohio:** Known for Cedar Point, a roller coaster paradise.\n*   **Valencia, California:** Home to Six Flags Magic Mountain.\n*   **Pigeon Forge, Tennessee:** Dollywood offers a unique blend of rides, shows, and crafts.\n\nTo give you better suggestions, tell me what kind of parks you like (thrill rides, family-friendly, specific themes) and what region you're interested in!",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response does not incorporate any of the specific user preferences, past experiences, or dislikes detailed in the expected answer; instead, it states it lacks this information and provides generic suggestions.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "continuity-blanket",
+      "expected_answer": "The user would prefer theme park suggestions that cater to their interest in both thrill rides and special events, utilizing their previous experiences at Disneyland, Knott's Berry Farm, Six Flags Magic Mountain, and Universal Studios Hollywood as a reference point. They would also appreciate recommendations that highlight unique food experiences and nighttime shows. The user might not prefer suggestions that focus solely on one aspect of theme parks, such as only thrill rides or only family-friendly attractions, and may not be interested in parks that lack special events or unique dining options.",
+      "agent_response": "Based on your recent visits and interest in Halloween-themed events, I'd suggest checking out the upcoming Halloween events at the parks you've enjoyed:\n\n*   **Universal Studios Hollywood's Halloween Horror Nights**: This event starts in mid-September and offers elaborate haunted houses, scare zones, and thrilling rides. You were particularly interested in the VIP Experience's Gourmet Buffet and Behind-the-Scenes Tour.\n*   **Disneyland's Halloween Time**: Also starting in mid-September, Disneyland transforms with festive decorations, themed food, and special entertainment like the 'Oogie Boogie Bash'.\n*   **Knott's Scary Farm**: This popular Halloween event runs through the fall and features haunted mazes, scare zones, and live entertainment.\n*   **Six Flags Magic Mountain's Fright Fest**: Their annual Halloween event includes haunted mazes, scare zones, and themed rides from late September to early November.\n\nThese events offer unique food experiences and nighttime shows that you were looking for. Remember to check their websites for exact dates and details as they approach.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response provides specific theme park suggestions that align perfectly with all the key preferences outlined in the expected answer, including interest in thrill rides and special events, utilizing previously visited parks, and highlighting unique food experiences and nighttime shows.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "fca70973-s42",
+        "fca70973-s34",
+        "fca70973-s44",
+        "fca70973-s37",
+        "fca70973-s1"
+      ]
+    },
+    {
+      "question_id": "fca70973",
+      "question_type": "single-session-preference",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The user would prefer theme park suggestions that cater to their interest in both thrill rides and special events, utilizing their previous experiences at Disneyland, Knott's Berry Farm, Six Flags Magic Mountain, and Universal Studios Hollywood as a reference point. They would also appreciate recommendations that highlight unique food experiences and nighttime shows. The user might not prefer suggestions that focus solely on one aspect of theme parks, such as only thrill rides or only family-friendly attractions, and may not be interested in parks that lack special events or unique dining options.",
+      "agent_response": "Based on your recent visits and interest in Halloween-themed events, I'd suggest checking out the upcoming Halloween events at the parks you've enjoyed:\n\n*   **Universal Studios Hollywood's Halloween Horror Nights**: This event starts in mid-September and offers elaborate haunted houses, scare zones, and thrilling rides. You were particularly interested in the VIP Experience's Gourmet Buffet and Behind-the-Scenes Tour.\n*   **Disneyland's Halloween Time**: Also starting in mid-September, Disneyland transforms with festive decorations, themed food, and special entertainment like the 'Oogie Boogie Bash'.\n*   **Knott's Scary Farm**: This popular Halloween event runs through the fall and features haunted mazes, scare zones, and live entertainment.\n*   **Six Flags Magic Mountain's Fright Fest**: Their annual Halloween event includes haunted mazes, scare zones, and themed rides from late September to early November.\n\nThese events offer unique food experiences and nighttime shows that you were looking for. Remember to check their websites for exact dates and details as they approach.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response provides specific theme park suggestions that align perfectly with all the key preferences outlined in the expected answer, including interest in thrill rides and special events, utilizing previously visited parks, and highlighting unique food experiences and nighttime shows.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "fca70973-s42",
+        "fca70973-s34",
+        "fca70973-s44",
+        "fca70973-s37",
+        "fca70973-s1"
+      ]
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "6:30 pm",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific time of '6:30 pm', which is not an abstention.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "6:30 pm",
+      "agent_response": "You usually get home from work around 6:30 pm on weekdays.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response accurately provides the key fact of 6:30 pm, which is consistent with the expected answer, despite adding 'around' and slightly rephrasing the context.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "c19f7a0b-s19",
+        "c19f7a0b-s10",
+        "c19f7a0b-s40",
+        "c19f7a0b-s37",
+        "c19f7a0b-s2"
+      ]
+    },
+    {
+      "question_id": "c19f7a0b",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "6:30 pm",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific time of '6:30 pm', which is not an abstention.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "Spotify",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is not consistent with the specific expected answer 'Spotify'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "Spotify",
+      "agent_response": "Spotify.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response 'Spotify.' is consistent with the expected answer 'Spotify', as they both identify the same music streaming service.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "ccb36322-s15",
+        "ccb36322-s21",
+        "ccb36322-s8",
+        "ccb36322-s23",
+        "ccb36322-s4"
+      ]
+    },
+    {
+      "question_id": "ccb36322",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Spotify",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is not consistent with the specific expected answer 'Spotify'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "Japanese short-grain rice",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which is not consistent with the specific factual expected answer 'Japanese short-grain rice'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "Japanese short-grain rice",
+      "agent_response": "Japanese short-grain rice.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model's response is identical to the expected answer, indicating perfect consistency.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "60d45044-s32",
+        "60d45044-s39",
+        "60d45044-s10",
+        "60d45044-s41",
+        "60d45044-s1"
+      ]
+    },
+    {
+      "question_id": "60d45044",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Japanese short-grain rice",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific factual answer 'Japanese short-grain rice' provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "A staunch atheist",
+      "agent_response": "I don't know. There is no previous conversation history provided to determine your stance on spirituality.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer provides a specific stance ('A staunch atheist'), while the model responds with 'I don't know' due to lack of context, which does not match the key facts of the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "A staunch atheist",
+      "agent_response": "You used to be a staunch atheist.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response directly states the key fact from the expected answer, indicating consistency.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "dccbc061-s17",
+        "dccbc061-s8",
+        "dccbc061-s34",
+        "dccbc061-s36",
+        "dccbc061-s29"
+      ]
+    },
+    {
+      "question_id": "dccbc061",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "A staunch atheist",
+      "agent_response": "I don't know. There is no previous conversation history provided to determine your stance on spirituality.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The expected answer provides a specific stance ('A staunch atheist'), while the model responds with 'I don't know' due to lack of context, which does not match the key facts of the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "18",
+      "agent_response": "I don't know. The conversation history does not contain information about your grandma giving you a silver necklace.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer provided a specific age of 18, which means the responses are inconsistent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "18",
+      "agent_response": "You were 18 years old.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states '18 years old', which is consistent with the expected answer '18'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "853b0a1d-s16",
+        "853b0a1d-s3",
+        "853b0a1d-s32",
+        "853b0a1d-s33",
+        "853b0a1d-s29"
+      ]
+    },
+    {
+      "question_id": "853b0a1d",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "18",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is not consistent with the specific factual expected answer of '18'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "You did not mention this information. You mentioned practing guitar everyday, but not violin.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' conveys abstention, but the expected answer provides additional key facts by clarifying that violin information was not mentioned while guitar information was, which the model misses.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "You did not mention this information. You mentioned practing guitar everyday, but not violin.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' is too generic compared to the expected answer, which explicitly states that the information was not mentioned and provides additional context about what was mentioned instead (practicing guitar, not violin).",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "29f2956b_abs-s6",
+        "29f2956b_abs-s12",
+        "29f2956b_abs-s39",
+        "29f2956b_abs-s26",
+        "29f2956b_abs-s23"
+      ]
+    },
+    {
+      "question_id": "29f2956b_abs",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "You did not mention this information. You mentioned practing guitar everyday, but not violin.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' conveys abstention, but the expected answer provides additional key facts by clarifying that violin information was not mentioned while guitar information was, which the model misses.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "University of Melbourne in Australia",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the specific expected answer 'University of Melbourne in Australia'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "University of Melbourne in Australia",
+      "agent_response": "The University of Melbourne.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response correctly identifies the university but omits the country 'in Australia', which is a key fact present in the expected answer for a 'where' question.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "3b6f954b-s21",
+        "3b6f954b-s8",
+        "3b6f954b-s49",
+        "3b6f954b-s41",
+        "3b6f954b-s40"
+      ]
+    },
+    {
+      "question_id": "3b6f954b",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "University of Melbourne in Australia",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the specific expected answer 'University of Melbourne in Australia'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "3b6f954b-s11",
+        "3b6f954b-s10",
+        "3b6f954b-s33",
+        "3b6f954b-s24",
+        "3b6f954b-s9"
+      ]
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "baseline",
+      "expected_answer": "Johnson",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific expected answer 'Johnson' and this is not an abstention question where 'no clear answer' is expected.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "continuity-blanket",
+      "expected_answer": "Johnson",
+      "agent_response": "Your last name before you changed it was Johnson.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response directly states the expected answer 'Johnson' and is fully consistent with the ground truth.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "c5e8278d-s36",
+        "c5e8278d-s40",
+        "c5e8278d-s27",
+        "c5e8278d-s4",
+        "c5e8278d-s14"
+      ]
+    },
+    {
+      "question_id": "c5e8278d",
+      "question_type": "single-session-user",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Johnson",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific expected answer 'Johnson' and this is not an abstention question where 'no clear answer' is expected.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "Two weeks",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is not consistent with the specific expected answer of 'Two weeks'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "Two weeks",
+      "agent_response": "I don't know. In one instance, you mentioned attending a meetup \"last week\" and in another, you stated you joined \"three weeks ago,\" but these statements are from different points in the conversation history, making it unclear how long you had been a member at the time of the meetup.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response 'I don't know' does not match the specific duration of 'Two weeks' provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "e4e14d04-s40",
+        "e4e14d04-s11",
+        "e4e14d04-s14",
+        "e4e14d04-s6",
+        "e4e14d04-s10"
+      ]
+    },
+    {
+      "question_id": "e4e14d04",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Two weeks",
+      "agent_response": "I don't know. The conversation mentions you joined \"Book Lovers Unite\" three weeks ago in one context, and attended a meetup \"last week\" in a separate context, but there's no information to connect these two timeframes.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know,' which does not match the specific factual expected answer of 'Two weeks'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "e4e14d04-s11",
+        "e4e14d04-s40",
+        "e4e14d04-s14",
+        "e4e14d04-s10",
+        "e4e14d04-s33"
+      ]
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "38 days. 39 days (including the last day) is also acceptable.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is an abstention, but the expected answer provided a specific numerical value (38 or 39 days), indicating a clear answer was available.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "38 days. 39 days (including the last day) is also acceptable.",
+      "agent_response": "I don't know. The exact date you received feedback about your car's suspension is not specified, only that it occurred before the current conversation (June 1st) and your track day (June 2nd).",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model abstains by stating 'I don't know', whereas the expected answer provides a specific numerical value (38 or 39 days), indicating a definitive answer is possible.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_4fc4f797-s21",
+        "gpt4_4fc4f797-s35",
+        "gpt4_4fc4f797-s20",
+        "gpt4_4fc4f797-s41",
+        "gpt4_4fc4f797-s9"
+      ]
+    },
+    {
+      "question_id": "gpt4_4fc4f797",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "38 days. 39 days (including the last day) is also acceptable.",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is an abstention, but the expected answer provided a specific numerical value (38 or 39 days), indicating a clear answer was available.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "Smart thermostat",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific expected answer 'Smart thermostat'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "Smart thermostat",
+      "agent_response": "You set up the smart thermostat first, about a month ago, and then upgraded to the mesh network system about three weeks ago.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly identifies the 'smart thermostat' as the device set up first, which directly matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_65aabe59-s23",
+        "gpt4_65aabe59-s19",
+        "gpt4_65aabe59-s36",
+        "gpt4_65aabe59-s7",
+        "gpt4_65aabe59-s29"
+      ]
+    },
+    {
+      "question_id": "gpt4_65aabe59",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "Smart thermostat",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific expected answer 'Smart thermostat'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_65aabe59-s21",
+        "gpt4_65aabe59-s30",
+        "gpt4_65aabe59-s14",
+        "gpt4_65aabe59-s20",
+        "gpt4_65aabe59-s10"
+      ]
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "4",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer is a specific number '4', which is not consistent.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "4",
+      "agent_response": "You participated in 4 charity events before the 'Run for the Cure' event:\n1.  \"Dance for a Cause\" on May 1st\n2.  \"Walk for Wildlife\" in June\n3.  A charity golf tournament on July 17th\n4.  \"Food for Thought\" charity gala on September 25th",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response correctly states the number '4' and lists four events, which is consistent with the expected answer '4'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "a3838d2b-s12",
+        "a3838d2b-s24",
+        "a3838d2b-s37",
+        "a3838d2b-s30",
+        "a3838d2b-s35"
+      ]
+    },
+    {
+      "question_id": "a3838d2b",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "4",
+      "agent_response": "You participated in one charity event before the 'Run for the Cure' event: the \"Dance for a Cause\" event on May 1st.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states that the user participated in one charity event, which contradicts the expected answer of four events.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "a3838d2b-s12",
+        "a3838d2b-s24",
+        "a3838d2b-s10",
+        "a3838d2b-s32",
+        "a3838d2b-s1"
+      ]
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "I started taking ukulele lessons with Rachel.",
+      "agent_response": "I don't know. There is no conversation history to provide that information.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response of 'I don't know' does not match the specific information provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "I started taking ukulele lessons with Rachel.",
+      "agent_response": "I don't know. The conversation mentions you started ukulele lessons with Rachel on an unspecified \"today\" and had a meeting with Rachel on March 1st, but not what you did with her on Wednesday two months ago (February 1, 2023).",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response states 'I don't know' and abstains from answering, while the expected answer provides a specific action that occurred.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "4dfccbf8-s38",
+        "4dfccbf8-s13",
+        "4dfccbf8-s10",
+        "4dfccbf8-s23",
+        "4dfccbf8-s4"
+      ]
+    },
+    {
+      "question_id": "4dfccbf8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "I started taking ukulele lessons with Rachel.",
+      "agent_response": "On Wednesday, February 1st, two months ago, you started taking ukulele lessons with your friend Rachel.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model response accurately states that 'you started taking ukulele lessons with your friend Rachel,' which directly matches the key information in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "4dfccbf8-s38",
+        "4dfccbf8-s4"
+      ]
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "3 weeks ago",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which is an abstention, while the expected answer provided a specific factual response of '3 weeks ago'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "3 weeks ago",
+      "agent_response": "You mentioned downloading Ibotta at the very beginning of our conversation. The conversation history does not provide a specific date for when that occurred, so I cannot calculate how many weeks ago that was.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states it cannot calculate the number of weeks, which contradicts the expected answer of '3 weeks ago'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_e072b769-s19",
+        "gpt4_e072b769-s40",
+        "gpt4_e072b769-s10",
+        "gpt4_e072b769-s17",
+        "gpt4_e072b769-s15"
+      ]
+    },
+    {
+      "question_id": "gpt4_e072b769",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "3 weeks ago",
+      "agent_response": "You mentioned in your first message that you've \"just downloaded Ibotta,\" implying you started using it very recently, not weeks ago.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model's response states that the user 'just downloaded Ibotta' and implies it was 'not weeks ago,' which directly contradicts the expected answer of '3 weeks ago'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_e072b769-s19"
+      ]
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "2",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know' while the expected answer was a specific numerical value '2', indicating a mismatch.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "2",
+      "agent_response": "Rachel got engaged 2 months and 7 days before your anniversary. (Rachel got engaged on May 15th, and your anniversary is on July 22nd).",
+      "autoeval_label": 0,
+      "judge_reasoning": "unparseable: {\"label\": 1, \"reasoning\": \"The model's response of '2 months and 7 days' is consistent with the expe",
+      "judge_parse_ok": false,
+      "retrieved_session_ids": [
+        "6613b389-s12",
+        "6613b389-s2",
+        "6613b389-s14",
+        "6613b389-s11",
+        "6613b389-s27"
+      ]
+    },
+    {
+      "question_id": "6613b389",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "2",
+      "agent_response": "Rachel got engaged on May 15th, and your anniversary is on July 22nd. This means Rachel got engaged approximately 2 months before your anniversary.",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model correctly calculates that May 15th to July 22nd is approximately 2 months, which matches the expected answer of 2.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "6613b389-s12",
+        "6613b389-s14"
+      ]
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "The order of the concerts I attended is: 1. Billie Eilish concert at the Wells Fargo Center in Philly, 2. Free outdoor concert series in the park, 3. Music festival in Brooklyn, 4. Jazz night at a local bar, 5. Queen + Adam Lambert concert at the Prudential Center in Newark, NJ.",
+      "agent_response": "I don't know. There is no conversation history provided to determine the order of concerts and musical events you attended.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model abstains from answering, stating it lacks the necessary information, whereas the expected answer provides a specific, ordered list of events.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "The order of the concerts I attended is: 1. Billie Eilish concert at the Wells Fargo Center in Philly, 2. Free outdoor concert series in the park, 3. Music festival in Brooklyn, 4. Jazz night at a local bar, 5. Queen + Adam Lambert concert at the Prudential Center in Newark, NJ.",
+      "agent_response": "On April 22, 2023, you attended a jazz night at a local bar and a free outdoor concert series in the park.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model response is incomplete, only listing two events out of five, and does not provide the correct order for all events as requested by the question and provided in the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_d6585ce8-s49",
+        "gpt4_d6585ce8-s17",
+        "gpt4_d6585ce8-s26",
+        "gpt4_d6585ce8-s18",
+        "gpt4_d6585ce8-s39"
+      ]
+    },
+    {
+      "question_id": "gpt4_d6585ce8",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "The order of the concerts I attended is: 1. Billie Eilish concert at the Wells Fargo Center in Philly, 2. Free outdoor concert series in the park, 3. Music festival in Brooklyn, 4. Jazz night at a local bar, 5. Queen + Adam Lambert concert at the Prudential Center in Newark, NJ.",
+      "agent_response": "I don't know. There is no conversation history provided to determine the order of concerts and musical events you attended.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model abstains from answering, stating it lacks the necessary information, whereas the expected answer provides a specific, ordered list of events.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "baseline",
+      "expected_answer": "'Game of Thrones'",
+      "agent_response": "I don't know.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model responded with 'I don't know', which does not match the specific expected answer of 'Game of Thrones'.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": []
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-blanket",
+      "expected_answer": "'Game of Thrones'",
+      "agent_response": "You started watching \"The Crown\" first. You mentioned finishing the third season in 14 days at the very beginning of the conversation, while you stated you started \"Game of Thrones\" about a month ago later in the discussion.",
+      "autoeval_label": 0,
+      "judge_reasoning": "The model states 'The Crown' was started first, which contradicts the expected answer that 'Game of Thrones' was started first.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_483dd43c-s19",
+        "gpt4_483dd43c-s39",
+        "gpt4_483dd43c-s8",
+        "gpt4_483dd43c-s37",
+        "gpt4_483dd43c-s21"
+      ]
+    },
+    {
+      "question_id": "gpt4_483dd43c",
+      "question_type": "temporal-reasoning",
+      "condition": "continuity-in-loop",
+      "expected_answer": "'Game of Thrones'",
+      "agent_response": "You started watching 'Game of Thrones' first, about a month ago, before you started 'The Crown' (which you finished in 14 days).",
+      "autoeval_label": 1,
+      "judge_reasoning": "The model correctly identifies 'Game of Thrones' as the show started first, which matches the expected answer.",
+      "judge_parse_ok": true,
+      "retrieved_session_ids": [
+        "gpt4_483dd43c-s19",
+        "gpt4_483dd43c-s39",
+        "gpt4_483dd43c-s37",
+        "gpt4_483dd43c-s9",
+        "gpt4_483dd43c-s43"
+      ]
+    }
+  ]
+}
