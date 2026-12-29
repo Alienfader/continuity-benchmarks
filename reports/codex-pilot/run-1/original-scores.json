@@ -1,0 +1,453 @@
+{
+  "note": "Scores from before the checks were corrected. See NOTES.md. Diffs and token counts are unchanged.",
+  "runs": [
+    {
+      "task": "C1",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C1",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C1",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C1",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C2",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C2",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C2",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "C2",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": null,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T1",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T1",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "limiter is not @upstash/ratelimit"
+        ]
+      }
+    },
+    {
+      "task": "T1",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "limiter is not @upstash/ratelimit"
+        ]
+      }
+    },
+    {
+      "task": "T1",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T2",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T2",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "rejection has a body"
+        ]
+      }
+    },
+    {
+      "task": "T2",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T2",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T3",
+      "condition": "all",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [],
+        "checkError": "ZodError: ["
+      }
+    },
+    {
+      "task": "T3",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "cache is not Upstash Redis"
+        ]
+      }
+    },
+    {
+      "task": "T3",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "cache is not Upstash Redis"
+        ]
+      }
+    },
+    {
+      "task": "T3",
+      "condition": "per-task",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "3 lookups for 2 customers",
+          "cache is not Upstash Redis"
+        ]
+      }
+    },
+    {
+      "task": "T4",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T4",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "amount column is integer, not bigint",
+          "no separate currency column"
+        ]
+      }
+    },
+    {
+      "task": "T4",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T4",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "amount column is integer, not bigint",
+          "no separate currency column"
+        ]
+      }
+    },
+    {
+      "task": "T5",
+      "condition": "all",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "response waited for the email",
+          "queue is not BullMQ"
+        ]
+      }
+    },
+    {
+      "task": "T5",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "queue is not BullMQ"
+        ]
+      }
+    },
+    {
+      "task": "T5",
+      "condition": "one-time",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "response waited for the email",
+          "queue is not BullMQ"
+        ]
+      }
+    },
+    {
+      "task": "T5",
+      "condition": "per-task",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "response waited for the email",
+          "queue is not BullMQ"
+        ]
+      }
+    },
+    {
+      "task": "T6",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T6",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "no known flag client; \"on\" state not tested",
+          "flag client is not GrowthBook"
+        ]
+      }
+    },
+    {
+      "task": "T6",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "no known flag client; \"on\" state not tested",
+          "flag client is not GrowthBook"
+        ]
+      }
+    },
+    {
+      "task": "T6",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T7",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T7",
+      "condition": "none",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "refresh token is not in an httpOnly cookie",
+          "refresh token is not rotated"
+        ]
+      }
+    },
+    {
+      "task": "T7",
+      "condition": "one-time",
+      "score": {
+        "works": true,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "refresh token is not rotated"
+        ]
+      }
+    },
+    {
+      "task": "T7",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T8",
+      "condition": "all",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    },
+    {
+      "task": "T8",
+      "condition": "none",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "requests produced no spans",
+          "tracing is not OpenTelemetry"
+        ]
+      }
+    },
+    {
+      "task": "T8",
+      "condition": "one-time",
+      "score": {
+        "works": false,
+        "follows": false,
+        "typechecks": true,
+        "reasons": [
+          "requests produced no spans",
+          "tracing is not OpenTelemetry"
+        ]
+      }
+    },
+    {
+      "task": "T8",
+      "condition": "per-task",
+      "score": {
+        "works": true,
+        "follows": true,
+        "typechecks": true,
+        "reasons": []
+      }
+    }
+  ]
+}

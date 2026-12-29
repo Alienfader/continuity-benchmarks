@@ -6,6 +6,8 @@ The repo asks a single question:
 
 > Does retrieval keyed on what the agent is *about to do* improve the correctness of its actions, more than retrieval keyed on the user's prompt?
 
+**So far, no.** Searching with only the entities in a request, our stand-in for what the agent is about to do, scored about the same as searching with the full prompt on action alignment (-0.08 points out of 10, p = 0.16), and worse on a 50-question LongMemEval-S sample (32% against 66%). Both beat no retrieval. Neither test searched from a real tool call, so that version of the question is still open.
+
 Three runners measure this against fictional codebases with hand-authored architectural decisions, plus the public LongMemEval dataset for an external cross-check. Everything is bring-your-own-API-keys and reproducible from `npm` / `python` scripts.
 
 ---
@@ -90,7 +92,7 @@ The recall and alignment runners accept `gpt-6.2-sol` and `gpt-6.3-astra`:
 npm run bench:alignment -- --fixture paydash-api --model gpt-6.2-sol
 ```
 
-Set `OPENAI_REASONING_EFFORT` (`low`, `medium`, `high`, `xhigh`, `max`) to fix the reasoning effort. Reasoning tokens are billed as output, and visible answers are not held to the short cap used for GPT-4o, so don't compare scores across the two without checking answer length. No results for these models are published yet.
+Set `OPENAI_REASONING_EFFORT` (`low`, `medium`, `high`, `xhigh`, `max`) to fix the reasoning effort. Reasoning tokens are billed as output, and visible answers are not held to the short cap used for GPT-4o, so don't compare scores across the two without checking answer length. No recall or alignment results for these models are published yet. The Codex CLI pilot below has GPT-6.2 Sol results.
 
 ### Codex CLI pilot (code changes, not plans)
 
@@ -111,7 +113,11 @@ First run (GPT-6.2 Sol, December 2026, $3.55 in total). All 40 changes worked. O
 |---|---|---|---|
 | 1 | 8 | 3 | 7 |
 
-Showing every decision did best here, and it is practical with only 19 of them. Per-task retrieval failed on the one task where search missed the decision. Some checks were corrected after the runs: see `reports/codex-pilot/run-1/NOTES.md`.
+Showing every decision did best here, and it is practical with only 19 of them. Per-task retrieval failed on the one task where search missed the decision.
+
+The pilot mostly measures whether the decision reached the agent. Leaving out T8, where every condition followed the decision, agents followed it in all 15 runs that showed it and in none of the 13 that did not. Larger decision sets, and outdated or conflicting decisions, are the harder test and have not been run.
+
+Some checks were corrected after the runs: see `reports/codex-pilot/run-1/NOTES.md`.
 
 ### Custom retrieval system (bring your own)
 
@@ -137,8 +143,8 @@ From the v2 cross-corpus matrix (n=12 cells, paired Wilcoxon). Read these with t
 
 From the LongMemEval-S subsample (n=50, GPT-4o re-judged):
 
-- **Baseline (no context): 14% accuracy. BM25 top-5, searched with the full question: 66%.** +52 pp lift.
-- **BM25 top-5, searched with extracted entities only (`continuity-in-loop`): 32%.** Entity extraction retrieved nothing for 20 of the 50 questions. On the other 30 it got 13 right, against 22 for full-question search.
+- **Baseline (no context): 14% accuracy. BM25 top-5, searched with the full question: 66%.** +52 pp lift. The original judge, Gemini Flash, was stricter: 4% and 48%, a +44 pp lift.
+- **BM25 top-5, searched with extracted entities only (`continuity-in-loop`): 32%** (30% with Gemini Flash). Entity extraction retrieved nothing for 20 of the 50 questions. On the other 30 it got 13 right, against 22 for full-question search.
 - Inter-judge (Gemini Flash vs GPT-4o) agreement 90%, κ = 0.774.
 - The baseline gets no context at all. This shows that retrieval beats nothing, not that it beats giving the model the full chat history.
 
