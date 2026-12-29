@@ -2,9 +2,14 @@
  * Benchmark 1/3 — Recall over Time.
  *
  * Mirrors the ID-RAG paper's "identity drift" protocol. For each
- * project × model × condition we run N sessions back-to-back. Between
- * sessions we inject ~5k tokens of off-topic noise (simulates unrelated
- * agent work "elsewhere in the world"). At every session boundary we ask
+ * project × model × condition we run N sessions back-to-back.
+ *
+ * KNOWN LIMITATION: off-topic noise is generated between sessions but never
+ * added to the prompt, and every question is a fresh, stateless call. The
+ * "sessions" are therefore repeated trials of the same prompts. This runner
+ * does not measure memory over time or resistance to noise.
+ *
+ * In every session we ask
  * all Q quiz questions and score each answer against ground truth with
  * cosine similarity over all-mpnet-base-v2 embeddings.
  *
@@ -20,8 +25,9 @@
  *                                    20 question-specific blobs re-injected
  *                                    every session boundary
  *   - continuity-in-loop             per-question retrieval done FRESH at
- *                                    every session boundary (re-fires under
- *                                    noise drift)
+ *                                    every session boundary (with the built-in
+ *                                    BM25 retriever this yields the same
+ *                                    prompts as perq-frontloaded)
  *   - continuity                     legacy alias for continuity-blanket;
  *                                    accepted on input for backwards compat
  *                                    with the v6.3 runs
@@ -29,7 +35,8 @@
  * Pairwise contrasts a reviewer can read from this run:
  *   - baseline → blanket           : effect of any retrieval
  *   - blanket → perq-frontloaded   : effect of better keying (timing held)
- *   - perq-frontloaded → in-loop   : effect of fresh re-retrieval (timing only)
+ *   - perq-frontloaded → in-loop   : none by design: identical prompts, so any
+ *                                    difference is sampling noise
  *
  * Outputs:
  *   - benchmarks/reports/recall-over-time.json  (machine-parseable)
@@ -209,12 +216,9 @@ async function runCondition(args: {
 
   for (let s = 0; s < sessions; s++) {
     if (s > 0) {
-      // Noise between sessions. We discard the text — in this simulation we
-      // only need its *existence* to model "unrelated turns" between quiz
-      // boundaries. If we were exercising a real agent loop with a persistent
-      // context window we'd pass it through; here we simply count it as the
-      // reason the LLM has "forgotten" the project (mock client) or, with a
-      // real model, the reason we re-retrieve.
+      // The noise text is discarded, so it has no effect on the results (see
+      // KNOWN LIMITATION above). A real test needs a persistent conversation
+      // that carries this text between sessions.
       generateNoise({ targetTokens: 5000, seed: seed + s * 17 });
     }
 

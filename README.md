@@ -22,7 +22,7 @@ npm install
 cp .env.example .env
 # edit .env:
 #   ANTHROPIC_API_KEY=sk-ant-...   # required for Sonnet judge / agent
-#   OPENAI_API_KEY=sk-proj-...     # required for GPT-4o agent / judge
+#   OPENAI_API_KEY=sk-proj-...     # required for GPT-4o / GPT-6 agents, GPT-4o judge
 #   GOOGLE_API_KEY=AIzaSy-...      # required for Gemini Flash / inter-judge
 
 # 3. Run a smoke test (no API calls, uses mock client)
@@ -39,7 +39,7 @@ npm run test:smoke
 | Runner | Question it answers | Output | Cost |
 |---|---|---|---|
 | `runners/action-alignment.ts` | Does the agent obey architectural constraints when proposing an action? | LLM-judge 1–10 across 30 prompts × 3 conditions per cell | ~$1 / cell |
-| `runners/recall-over-time.ts` | Does it retain decisions across 7 noisy sessions? | Cosine similarity vs ground truth × 4 conditions per cell | ~$1 / cell |
+| `runners/recall-over-time.ts` | Does retrieved context improve answers about project decisions? (7 repeated trials) | Cosine similarity vs ground truth × 4 conditions per cell | ~$1 / cell |
 | `runners/longmemeval.ts` | Does it work on the public LongMemEval-S benchmark? | Per-question accuracy (Gemini autoeval, optional GPT-4o re-judge) | ~$0.10 / 50 questions |
 
 ### ID-RAG matrix (fixtures + recall + alignment)
@@ -82,6 +82,16 @@ npm run rejudge:longmemeval -- --run-dir reports/longmemeval/run-1
 
 See `fixtures/longmemeval/README.md` for the data setup details + caveats versus the official LongMemEval leaderboard.
 
+### Current OpenAI models
+
+The recall and alignment runners accept `gpt-6.2-sol` and `gpt-6.3-astra`:
+
+```bash
+npm run bench:alignment -- --fixture paydash-api --model gpt-6.2-sol
+```
+
+Set `OPENAI_REASONING_EFFORT` (`low`, `medium`, `high`, `xhigh`, `max`) to fix the reasoning effort. Reasoning tokens are billed as output, and visible answers are not held to the short cap used for GPT-4o, so don't compare scores across the two without checking answer length. No results for these models are published yet.
+
 ### Custom retrieval system (bring your own)
 
 The `systems/` directory accepts adapters that plug into the same fixtures + scoring scripts. Drop an adapter at `systems/<name>/index.ts` exporting a `RetrievalSystem` (one `init(decisions) → Retriever` function), then:
@@ -97,19 +107,27 @@ See `systems/README.md` for the adapter contract and an example BM25 implementat
 
 ## What the benchmarks have found
 
-From the v2 cross-corpus matrix (n=12 cells, paired Wilcoxon):
+From the v2 cross-corpus matrix (n=12 cells, paired Wilcoxon). Read these with the limitations below:
 
 - **Retrieval >> no retrieval.** Action alignment Cohen's d = 8.94. Recall d = 11.38.
-- **Per-question targeted retrieval >> blanket retrieval.** Recall d = 5.83 — the lift comes from *what* you retrieve, not *when*.
-- **Injection timing does not matter** (M2 ablation). Holding retrieval data constant and varying only timing: d = -0.68, CI crosses zero.
-- **Cross-judge robustness.** Sonnet ↔ Gemini-2.5-flash on n=1,080 paired scores: ρ = 0.722, κ = 0.558 (substantial agreement). Direction preserved across judges.
+- **Per-question targeted retrieval >> blanket retrieval.** Recall d = 5.83.
+- **Cross-judge robustness.** Sonnet ↔ Gemini-2.5-flash on n=1,080 paired scores: ρ = 0.722, κ = 0.558 (moderate agreement). Direction preserved across judges.
 
 From the LongMemEval-S subsample (n=50, GPT-4o re-judged):
 
 - **Baseline (no context): 14% accuracy. Continuity (BM25 top-5): 66% accuracy.** +52 pp lift.
 - Inter-judge (Gemini Flash vs GPT-4o) agreement 90%, κ = 0.774.
+- The baseline gets no context at all. This shows that retrieval beats nothing, not that it beats giving the model the full chat history.
 
-Full numbers + methodology: `reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md`.
+### Limitations
+
+- **Recall does not test memory over time.** The runner generates noise between sessions but never adds it to the prompt, and each question is a separate call. The 7 "sessions" are repeated trials.
+- **Injection timing is untested.** Earlier versions of this README said timing does not matter. The two conditions compared send identical prompts, so that result came from the design and has been withdrawn.
+- **Alignment scoring favors the retrieval conditions.** The judge scores each plan against the same decisions the agent was shown. The baseline agent never sees any.
+- **Alignment scores written plans, not code changes.**
+- **The raw reports behind these numbers are not in the repo.** `reports/` is gitignored, so the figures can't be checked without re-running.
+
+Protocol details: `docs/methodology.md`.
 
 ---
 

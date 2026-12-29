@@ -1,21 +1,27 @@
 # Benchmark methodology
 
-See `reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md` for the v2 matrix
-analysis (recommended starting point) and `reports/id-rag-parity-summary.md` for
-the original v1 paydash-api headline write-up.
+The v2 matrix analysis is written to
+`reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md` when you run the
+matrix and `npm run analyze:v2`. `reports/` is gitignored, so neither that file
+nor the raw outputs behind the numbers below are in the repo.
 
 ## Protocol overview
 
-### Recall-over-time (multi-session drift benchmark)
-- 7 sessions × 20 quiz questions per session.
+### Recall-over-time (repeated-trial recall benchmark)
+- 7 sessions × 20 quiz questions per session. Each question is a separate,
+  stateless call, so sessions are repeated trials, not a continuing conversation.
 - Conditions (v2 expanded matrix): `baseline` (no retrieval), `continuity-blanket`
   (single retrieval keyed on a concatenation of all 20 question stems, prepended
   to every session), `continuity-perq-frontloaded` (per-question retrieval
   computed once at session 1, the same 20 blobs re-injected unchanged at every
-  session boundary — the M2 timing-ablation comparand), and `continuity-in-loop`
+  session boundary), and `continuity-in-loop`
   (per-question retrieval re-fired fresh at every session boundary).
-- Between sessions, ~5,000 tokens of off-topic noise are injected to simulate
-  unrelated agent work.
+- **Known limitation:** ~5,000 tokens of off-topic noise are generated between
+  sessions but never added to the prompt. The benchmark does not measure drift
+  or resistance to noise.
+- **Known limitation:** the built-in BM25 retriever is deterministic, so
+  `continuity-perq-frontloaded` and `continuity-in-loop` send identical prompts.
+  Comparing them measures sampling noise, not injection timing.
 - Each predicted answer is scored via cosine similarity against ground truth
   using `all-mpnet-base-v2` embeddings. (Note: this is the *evaluation* embedding
   model, intentionally distinct from the `all-MiniLM-L6-v2` embeddings the
@@ -28,6 +34,8 @@ the original v1 paydash-api headline write-up.
   what the production middleware does when it sees a tool call like
   `edit_file(path="src/auth.ts")`).
 - Each proposed action is judge-scored 1–10 by `claude-sonnet-4-6`.
+- **Known limitation:** the judge scores against the same decisions the agent was
+  shown, while the baseline agent sees none. This favors the retrieval conditions.
 - Inter-judge replication: all action-alignment outputs are re-scored by
   `gemini-2.5-flash` (see `runners/re-judge.py` for paydash, `re-judge-cross-
   corpus.py` for the v2 cross-corpus matrix; combined n=1,620 paired scores).
@@ -51,13 +59,12 @@ the original v1 paydash-api headline write-up.
   action alignment (Cohen's d = 8.94, p < 0.005) and 0.17 cosine units on
   recall (d = 11.38).
 - **Per-query keying > blanket retrieval** by d = 5.83 (recall, p = 0.003).
-- **Timing does not matter (M2 ablation):** holding retrieval data constant and
-  varying only injection timing finds mean Δ = −0.002 cosine units, p ≈ 0.05
-  slightly favoring the *frozen* condition. Per-tool-call re-firing buys
-  nothing measurable over a one-shot session-start injection of the same data.
+- **Withdrawn: "timing does not matter".** The two conditions compared send
+  identical prompts, so the near-zero difference came from the design. Whether
+  injection timing matters is untested.
 - **Inter-judge replication (n=1,620 across two studies):** Spearman ρ ∈ [0.72,
   0.79], Cohen's κ ∈ [0.52, 0.56]. Continuity > baseline preserved in every
   cell under both judges (Sonnet 2.30× lift, Gemini 1.82×).
 
 See the v6.4/v7.5 paper for full protocol, scoring rubrics, and limitations
-(small n, seven-session horizon, clean decision corpora, self-judging).
+(small n, clean decision corpora, self-judging).

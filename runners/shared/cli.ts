@@ -89,7 +89,7 @@ function maybeNumber(raw: Record<string, string | boolean>, key: string): number
 export function printHelp(runnerName: string, extraFlags: string[] = []): void {
   const common = [
     '  --fixture <name>        Fixture project (default: paydash-api)',
-    '  --model <name>          mock | gpt-4o | gpt-4o-mini | qwen2.5-7b | claude-sonnet-4-6',
+    '  --model <name>          mock | gpt-4o | gpt-4o-mini | gpt-6.2-sol | gpt-6.3-astra | qwen2.5-7b | claude-sonnet-4-6',
     '  --conditions <csv>      Comma-separated (default: baseline,continuity,continuity-in-loop)',
     '  --seed <n>              Deterministic seed (default: 42)',
     '  --mock                  Force mock LLM (no network)',

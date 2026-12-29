@@ -70,10 +70,10 @@ npm run bench:compare -- \
 
 ## What your adapter is judged on
 
-- **Recall** — cosine similarity vs ground-truth answers across 7 multi-session quizzes (`runners/recall-over-time.ts`)
+- **Recall** — cosine similarity vs ground-truth answers over 7 repeated trials of each quiz (`runners/recall-over-time.ts`)
 - **Action alignment** — LLM-judge score 1–10 on 30 proposed-action prompts (`runners/action-alignment.ts`)
 
-Same scoring, same fixtures, same seeds as the built-in conditions. No hidden evaluation logic — see [`reports/id-rag-parity-summary.md`](../reports/id-rag-parity-summary.md) and [`reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md`](../reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md).
+Same scoring, same fixtures, same seeds as the built-in conditions. No hidden evaluation logic — see [`docs/methodology.md`](../docs/methodology.md).
 
 ## Reference adapters
 

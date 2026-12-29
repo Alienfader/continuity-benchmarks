@@ -22,7 +22,7 @@
 #      data constant while varying injection timing. Pairwise contrasts:
 #        baseline → blanket           : effect of any retrieval
 #        blanket → perq-frontloaded   : effect of better keying (timing held)
-#        perq-frontloaded → in-loop   : effect of fresh re-retrieval (timing only)
+#        perq-frontloaded → in-loop   : identical prompts; sampling noise only
 #
 #   4. Cost estimate: ~$25-30 (vs v1's $20). The 4th recall condition adds
 #      ~33% to recall LLM calls; action-alignment cost unchanged.

@@ -13,7 +13,7 @@ Differs from experimental-gaps-analysis.py (v1, May 5):
   - Computes the three new pairwise contrasts:
       baseline → continuity-blanket          (any retrieval)
       continuity-blanket → perq-frontloaded  (keying, timing held)
-      perq-frontloaded → continuity-in-loop  (timing, retrieval-data held)
+      perq-frontloaded → continuity-in-loop  (identical prompts; sampling noise only)
   - Tolerant of missing cells (data-pipeline/gpt-4o/run-2/recall-over-time
     failed with persistent OpenAI 502; reports n_cells per condition)
 
@@ -310,7 +310,7 @@ md.append("")
 md.append("This is the v2 analysis that follows from the runner fixes in commit `ee3b4e9e`. The two methodological flaws surfaced by the May 2026 stress-test review have been resolved at the runner level:")
 md.append("")
 md.append("1. **action-alignment.ts** — `continuity-in-loop` now does entity-keyed retrieval (mirrors production middleware's file-path extraction), distinct from `continuity`'s full-prompt retrieval. v1 had these as byte-identical code.")
-md.append("2. **recall-over-time.ts** — adds a fourth condition `continuity-perq-frontloaded` that holds retrieval data constant while varying injection timing, isolating M2 (injection-timing ablation) cleanly.")
+md.append("2. **recall-over-time.ts** — adds a fourth condition `continuity-perq-frontloaded` (per-question retrieval computed once). With deterministic retrieval its prompts are identical to `continuity-in-loop`, so it does not isolate injection timing.")
 md.append("")
 md.append("---")
 md.append("")
@@ -350,7 +350,7 @@ md.append("|---|---|---|---|---|---|---|")
 labels_for = {
     "continuity-blanket_vs_baseline": "Effect of any retrieval",
     "continuity-perq-frontloaded_vs_continuity-blanket": "Better keying (timing held)",
-    "continuity-in-loop_vs_continuity-perq-frontloaded": "**M2 ablation: timing only**",
+    "continuity-in-loop_vs_continuity-perq-frontloaded": "Identical prompts (sampling noise only)",
     "continuity-perq-frontloaded_vs_baseline": "(reference) perq vs baseline",
     "continuity-in-loop_vs_baseline": "(reference) in-loop vs baseline",
     "continuity-in-loop_vs_continuity-blanket": "(legacy v1 paper contrast)",
@@ -369,14 +369,7 @@ if "continuity-in-loop_vs_continuity-perq-frontloaded" in recall_results:
     delta = m2["mean_diff"]
     md.append(f"### M2 verdict: does fresh re-retrieval per session add anything beyond the same retrieval frozen at session 1?")
     md.append("")
-    if p < 0.05 and delta > 0.005:
-        md.append(f"**Yes — timing matters.** Fresh per-session re-retrieval beats frozen-at-session-1 by **{delta:+.3f} cosine units, {fmt_p(p)}** (Cohen's d = {m2['cohen_d_paired']:.2f}). The 'in-loop pattern is the contribution' claim is supported: re-firing under noise produces real gain.")
-    elif p < 0.05 and delta < -0.005:
-        md.append(f"**Inverted — frozen-at-session-1 beats in-loop by {-delta:+.3f}, {fmt_p(p)}.** Counterintuitive result; possibly retrieval drift from semantic noise. Worth investigating.")
-    elif p >= 0.05 and abs(delta) < 0.01:
-        md.append(f"**No — timing does not matter.** Fresh re-retrieval and frozen-at-session-1 score the same (mean Δ = {delta:+.3f}, {fmt_p(p)}). The contribution is the *retrieval keying*, not the *injection timing*. The in-loop pattern's defense reduces to 'Continuity has good retrieval' — same as passive RAG with the same index.")
-    else:
-        md.append(f"**Inconclusive** — Δ = {delta:+.3f}, {fmt_p(p)}, Cohen's d = {m2['cohen_d_paired']:.2f}. Either small effect or low statistical power.")
+    md.append(f"**Not testable with this runner.** Both conditions send identical prompts (deterministic retrieval, stateless calls, noise never added), so this contrast measures sampling noise only: mean Δ = {delta:+.3f}, {fmt_p(p)}, Cohen's d = {m2['cohen_d_paired']:.2f}. It says nothing about whether injection timing matters.")
 md.append("")
 
 # Ceiling check
