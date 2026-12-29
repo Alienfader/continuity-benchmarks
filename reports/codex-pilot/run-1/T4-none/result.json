@@ -1,0 +1,30 @@
+{
+  "task": "T4",
+  "condition": "none",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [],
+  "hasTarget": false,
+  "filesChanged": [
+    "src/db/schema.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 53926,
+    "cached": 42134,
+    "cacheWrite": 11777,
+    "output": 616
+  },
+  "costUsd": 0.039845900000000004,
+  "seconds": 19.274,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "amount column is integer, not bigint",
+      "no separate currency column"
+    ]
+  }
+}

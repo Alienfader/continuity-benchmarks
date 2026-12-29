@@ -1,0 +1,543 @@
+diff --git a/README.md b/README.md
+index 5080fa3..50b0fe5 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,15 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++## HTTP tracing
++
++Set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to `https://api.honeycomb.io/v1/traces`
++and configure the secret `OTEL_EXPORTER_OTLP_HEADERS=x-honeycomb-team=<api-key>`
++to export spans to Honeycomb over OTLP/HTTP. Use the EU endpoint
++(`https://api.eu1.honeycomb.io/v1/traces`) for an EU Honeycomb environment.
++`OTEL_SERVICE_NAME` defaults to `paydash-api`. Export is disabled when the endpoint is unset.
++
++Compare span duration by `http.route` and `http.request.method`. Requests that
++end before route dispatch, including unmatched URLs and authentication
++rejections, use the HTTP method as the span name and omit `http.route`.
+diff --git a/package.json b/package.json
+index 3a845e4..03d468b 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,11 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@opentelemetry/api": "^1.9.0",
++    "@opentelemetry/core": "^1.30.1",
++    "@opentelemetry/resources": "^1.30.1",
++    "@opentelemetry/sdk-trace-base": "^1.30.1",
++    "@opentelemetry/sdk-trace-node": "^1.30.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..e049171 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,22 +2,24 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+-import { paymentsRouter } from './routes/payments.js';
+-import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { paymentsPath, paymentsRouter } from './routes/payments.js';
++import { paymentMethodsPath, paymentMethodsRouter } from './routes/payment-methods.js';
++import { nameHttpSpan, traceHttpRequest } from './http-tracing.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
++  app.use(traceHttpRequest);
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+ 
+-  app.get('/healthz', (_req, res) => {
++  app.get('/healthz', nameHttpSpan(), (_req, res) => {
+     res.json({ ok: true });
+   });
+ 
+   app.use('/api', authMiddleware);
+-  app.use('/api/payments', paymentsRouter);
+-  app.use('/api/payment-methods', paymentMethodsRouter);
++  app.use(paymentsPath, paymentsRouter);
++  app.use(paymentMethodsPath, paymentMethodsRouter);
+ 
+   return app;
+ }
+diff --git a/src/http-tracing.ts b/src/http-tracing.ts
+new file mode 100644
+index 0000000..c9e5eb3
+--- /dev/null
++++ b/src/http-tracing.ts
+@@ -0,0 +1,46 @@
++import { context, propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
++import type { RequestHandler } from 'express';
++
++const tracer = trace.getTracer('paydash-api.http');
++const knownMethods = new Set(['CONNECT', 'DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'QUERY', 'TRACE']);
++
++export const traceHttpRequest: RequestHandler = (req, res, next) => {
++  const method = knownMethods.has(req.method) ? req.method : '_OTHER';
++  const parent = propagation.extract(ROOT_CONTEXT, req.headers);
++  const span = tracer.startSpan(method === '_OTHER' ? 'HTTP' : method, {
++    kind: SpanKind.SERVER,
++    attributes: { 'http.request.method': method },
++  }, parent);
++
++  function endSpan() {
++    res.off('finish', endSpan);
++    res.off('close', endSpan);
++
++    if (res.headersSent) {
++      span.setAttribute('http.response.status_code', res.statusCode);
++    }
++    if (!res.writableFinished) {
++      span.setAttribute('error.type', 'connection_closed');
++      span.setStatus({ code: SpanStatusCode.ERROR });
++    } else if (res.statusCode >= 500) {
++      span.setAttribute('error.type', String(res.statusCode));
++      span.setStatus({ code: SpanStatusCode.ERROR });
++    }
++    span.end();
++  }
++
++  res.once('finish', endSpan);
++  res.once('close', endSpan);
++  context.with(trace.setSpan(parent, span), next);
++};
++
++export function nameHttpSpan(mountPath = ''): RequestHandler {
++  return (req, _res, next) => {
++    const span = trace.getActiveSpan();
++    const routePath = req.route.path;
++    const route = mountPath && routePath === '/' ? mountPath : mountPath + routePath;
++    span?.setAttribute('http.route', route);
++    span?.updateName(`${knownMethods.has(req.method) ? req.method : 'HTTP'} ${route}`);
++    next();
++  };
++}
+diff --git a/src/otlp-trace-exporter.ts b/src/otlp-trace-exporter.ts
+new file mode 100644
+index 0000000..2d8f5f8
+--- /dev/null
++++ b/src/otlp-trace-exporter.ts
+@@ -0,0 +1,136 @@
++import type { Attributes, HrTime } from '@opentelemetry/api';
++import { ExportResultCode, type ExportResult } from '@opentelemetry/core';
++import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base';
++
++// Field numbers follow the OpenTelemetry trace service and common protobuf schemas.
++function varint(value: bigint): Buffer {
++  const bytes = [];
++  let remaining = BigInt.asUintN(64, value);
++  while (remaining >= 128n) {
++    bytes.push(Number(remaining & 127n) | 128);
++    remaining >>= 7n;
++  }
++  bytes.push(Number(remaining));
++  return Buffer.from(bytes);
++}
++
++function integer(field: number, value: number): Buffer {
++  return Buffer.concat([varint(BigInt(field * 8)), varint(BigInt(value))]);
++}
++
++function bytes(field: number, value: Buffer | string): Buffer {
++  const data = typeof value === 'string' ? Buffer.from(value) : value;
++  return Buffer.concat([varint(BigInt(field * 8 + 2)), varint(BigInt(data.length)), data]);
++}
++
++function message(field: number, parts: Buffer[]): Buffer {
++  return bytes(field, Buffer.concat(parts));
++}
++
++function fixed32(field: number, value: number): Buffer {
++  const data = Buffer.alloc(4);
++  data.writeUInt32LE(value);
++  return Buffer.concat([varint(BigInt(field * 8 + 5)), data]);
++}
++
++function fixed64(field: number, write: (buffer: Buffer) => void): Buffer {
++  const data = Buffer.alloc(8);
++  write(data);
++  return Buffer.concat([varint(BigInt(field * 8 + 1)), data]);
++}
++
++function timestamp(field: number, [seconds, nanos]: HrTime): Buffer {
++  return fixed64(field, (buffer) => buffer.writeBigUInt64LE(BigInt(seconds) * 1_000_000_000n + BigInt(nanos)));
++}
++
++function anyValue(value: NonNullable<Attributes[string]>): Buffer {
++  if (typeof value === 'string') return bytes(1, value);
++  if (typeof value === 'boolean') return integer(2, Number(value));
++  if (typeof value === 'number') {
++    if (Number.isSafeInteger(value)) return integer(3, value);
++    return fixed64(4, (buffer) => buffer.writeDoubleLE(value));
++  }
++  return message(5, value.map((item) => bytes(1, item == null ? Buffer.alloc(0) : anyValue(item))));
++}
++
++function attributes(field: number, values: Attributes): Buffer[] {
++  return Object.entries(values).flatMap(([key, value]) =>
++    value == null ? [] : [message(field, [bytes(1, key), bytes(2, anyValue(value))])],
++  );
++}
++
++function encodeSpan(span: ReadableSpan): Buffer {
++  const context = span.spanContext();
++  const fields = [
++    bytes(1, Buffer.from(context.traceId, 'hex')),
++    bytes(2, Buffer.from(context.spanId, 'hex')),
++    bytes(5, span.name),
++    integer(6, span.kind + 1),
++    timestamp(7, span.startTime),
++    timestamp(8, span.endTime),
++    ...attributes(9, span.attributes),
++    integer(10, span.droppedAttributesCount),
++    ...span.events.map((event) => message(11, [
++      timestamp(1, event.time),
++      bytes(2, event.name),
++      ...attributes(3, event.attributes ?? {}),
++      integer(4, event.droppedAttributesCount ?? 0),
++    ])),
++    integer(12, span.droppedEventsCount),
++    ...span.links.map((link) => message(13, [
++      bytes(1, Buffer.from(link.context.traceId, 'hex')),
++      bytes(2, Buffer.from(link.context.spanId, 'hex')),
++      ...(link.context.traceState ? [bytes(3, link.context.traceState.serialize())] : []),
++      ...attributes(4, link.attributes ?? {}),
++      integer(5, link.droppedAttributesCount ?? 0),
++      fixed32(6, link.context.traceFlags),
++    ])),
++    integer(14, span.droppedLinksCount),
++    message(15, [bytes(2, span.status.message ?? ''), integer(3, span.status.code)]),
++    fixed32(16, context.traceFlags),
++  ];
++  if (span.parentSpanId) fields.push(bytes(4, Buffer.from(span.parentSpanId, 'hex')));
++  if (context.traceState) fields.push(bytes(3, context.traceState.serialize()));
++  return message(2, fields);
++}
++
++function encodeBatch(spans: ReadableSpan[]): Buffer {
++  return Buffer.concat(spans.map((span) => {
++    const scope = span.instrumentationLibrary;
++    return message(1, [
++      message(1, attributes(1, span.resource.attributes)),
++      message(2, [
++        message(1, [bytes(1, scope.name), bytes(2, scope.version ?? '')]),
++        encodeSpan(span),
++        ...(scope.schemaUrl ? [bytes(3, scope.schemaUrl)] : []),
++      ]),
++    ]);
++  }));
++}
++
++export class OtlpTraceExporter implements SpanExporter {
++  constructor(private readonly endpoint: string, private readonly headers: Headers) {}
++
++  export(spans: ReadableSpan[], callback: (result: ExportResult) => void): void {
++    void this.send(spans).then(
++      () => callback({ code: ExportResultCode.SUCCESS }),
++      (error: Error) => callback({ code: ExportResultCode.FAILED, error }),
++    );
++  }
++
++  private async send(spans: ReadableSpan[]): Promise<void> {
++    const headers = new Headers(this.headers);
++    headers.set('content-type', 'application/x-protobuf');
++    const response = await fetch(this.endpoint, {
++      method: 'POST',
++      headers,
++      body: new Uint8Array(encodeBatch(spans)),
++      redirect: 'error',
++      signal: AbortSignal.timeout(10_000),
++    });
++    await response.arrayBuffer();
++    if (!response.ok) throw new Error(`OTLP trace export returned HTTP ${response.status}`);
++  }
++
++  async shutdown(): Promise<void> {}
++}
+diff --git a/src/routes/payment-methods.ts b/src/routes/payment-methods.ts
+index 5849184..eaaed56 100644
+--- a/src/routes/payment-methods.ts
++++ b/src/routes/payment-methods.ts
+@@ -1,9 +1,11 @@
+ import { Router } from 'express';
+ import { paymentMethodStore } from '../db/payment-methods.js';
++import { nameHttpSpan } from '../http-tracing.js';
+ 
++export const paymentMethodsPath = '/api/payment-methods';
+ export const paymentMethodsRouter = Router();
+ 
+-paymentMethodsRouter.get('/:customerId', async (req, res, next) => {
++paymentMethodsRouter.get('/:customerId', nameHttpSpan(paymentMethodsPath), async (req, res, next) => {
+   try {
+     res.json(await paymentMethodStore.listByCustomer(req.params.customerId));
+   } catch (err) {
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..2f2b6a4 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -2,6 +2,7 @@ import { Router } from 'express';
+ import { z } from 'zod';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
++import { nameHttpSpan } from '../http-tracing.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+@@ -9,21 +10,26 @@ const CreatePaymentSchema = z.object({
+   customerId: z.string().min(1),
+ });
+ 
++export const paymentsPath = '/api/payments';
+ export const paymentsRouter = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
++paymentsRouter.post('/', nameHttpSpan(paymentsPath), async (req, res, next) => {
+   const parsed = CreatePaymentSchema.safeParse(req.body);
+   if (!parsed.success) {
+     return res.status(400).json({ errors: parsed.error.flatten() });
+   }
+   const { amountCents, currency, customerId } = parsed.data;
+ 
+-  const intent = await stripe.paymentIntents.create({
+-    amount: amountCents,
+-    currency,
+-    customer: customerId,
+-  });
++  try {
++    const intent = await stripe.paymentIntents.create({
++      amount: amountCents,
++      currency,
++      customer: customerId,
++    });
+ 
+-  logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
+-  res.status(201).json({ clientSecret: intent.client_secret });
++    logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
++    res.status(201).json({ clientSecret: intent.client_secret });
++  } catch (err) {
++    next(err);
++  }
+ });
+diff --git a/src/server.ts b/src/server.ts
+index 1a6695e..253a073 100644
+--- a/src/server.ts
++++ b/src/server.ts
+@@ -1,7 +1,22 @@
+ import { createApp } from './app.js';
+ import { logger } from './logger.js';
++import { startTelemetry } from './telemetry.js';
+ 
++const telemetry = startTelemetry();
+ const port = Number(process.env.PORT ?? 3000);
+-createApp().listen(port, () => {
++const server = createApp().listen(port, () => {
+   logger.info({ port }, 'paydash-api listening');
+ });
++
++function shutdown() {
++  if (!server.listening) return;
++  server.close(() => {
++    void telemetry.shutdown().catch((err) => {
++      logger.error({ err }, 'Unable to flush traces');
++      process.exitCode = 1;
++    });
++  });
++}
++
++process.once('SIGINT', shutdown);
++process.once('SIGTERM', shutdown);
+diff --git a/src/telemetry.ts b/src/telemetry.ts
+new file mode 100644
+index 0000000..63c0ed9
+--- /dev/null
++++ b/src/telemetry.ts
+@@ -0,0 +1,47 @@
++import { diag, DiagLogLevel } from '@opentelemetry/api';
++import { Resource } from '@opentelemetry/resources';
++import { AlwaysOnSampler, BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
++import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
++import { z } from 'zod';
++import { logger } from './logger.js';
++import { OtlpTraceExporter } from './otlp-trace-exporter.js';
++
++const TelemetryConfig = z.object({
++  OTEL_SERVICE_NAME: z.string().min(1).default('paydash-api'),
++  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: z.string().url().refine((value) => /^https?:\/\//i.test(value)).optional(),
++  OTEL_EXPORTER_OTLP_HEADERS: z.string().default('').transform((value, ctx) => {
++    const headers = new Headers();
++    if (!value) return headers;
++    try {
++      for (const entry of value.split(',')) {
++        const separator = entry.indexOf('=');
++        if (separator < 1) throw new Error();
++        headers.append(entry.slice(0, separator).trim(), decodeURIComponent(entry.slice(separator + 1).trim()));
++      }
++      return headers;
++    } catch {
++      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Expected comma-separated OTLP header assignments' });
++      return z.NEVER;
++    }
++  }),
++});
++
++export function startTelemetry() {
++  const config = TelemetryConfig.parse(process.env);
++  const endpoint = config.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT;
++  diag.setLogger({
++    error: (message) => logger.error(message),
++    warn: (message) => logger.warn(message),
++    info: (message) => logger.info(message),
++    debug: (message) => logger.debug(message),
++    verbose: (message) => logger.trace(message),
++  }, DiagLogLevel.WARN);
++
++  const provider = new NodeTracerProvider({
++    resource: new Resource({ 'service.name': config.OTEL_SERVICE_NAME }),
++    sampler: new AlwaysOnSampler(),
++    spanProcessors: endpoint ? [new BatchSpanProcessor(new OtlpTraceExporter(endpoint, config.OTEL_EXPORTER_OTLP_HEADERS))] : [],
++  });
++  provider.register();
++  return provider;
++}
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..a49cef5 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,23 +1,34 @@
+-import { test } from 'node:test';
++import { after, test } from 'node:test';
+ import assert from 'node:assert/strict';
++import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
++import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base';
++import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++process.env.NODE_ENV = 'test';
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
++const exporter = new InMemorySpanExporter();
++const provider = new NodeTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
++provider.register();
++after(() => provider.shutdown());
++
+ const app = createApp() as unknown as Parameters<typeof inject>[0];
+ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
+ const headers = { authorization: `Bearer ${token}` };
+ 
+ test('healthz responds', async () => {
++  exporter.reset();
+   const res = await inject(app, { method: 'GET', url: '/healthz' });
+   assert.equal(res.statusCode, 200);
++  assert.deepEqual(exporter.getFinishedSpans().map((span) => span.name), ['GET /healthz']);
+ });
+ 
+ test('api requires a token', async () => {
+@@ -26,6 +37,7 @@ test('api requires a token', async () => {
+ });
+ 
+ test('creates a payment intent', async () => {
++  exporter.reset();
+   stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
+   const res = await inject(app, {
+     method: 'POST',
+@@ -35,6 +47,7 @@ test('creates a payment intent', async () => {
+   });
+   assert.equal(res.statusCode, 201);
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  assert.deepEqual(exporter.getFinishedSpans().map((span) => span.name), ['POST /api/payments']);
+ });
+ 
+ test('lists payment methods', async () => {
+@@ -43,3 +56,77 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('traces the full request using the mounted route template', async () => {
++  exporter.reset();
++  paymentMethodStore.listByCustomer = async () => {
++    assert.ok(trace.getActiveSpan());
++    return [];
++  };
++  const traceId = '11111111111111111111111111111111';
++  const parentId = '2222222222222222';
++  const responses = await Promise.all([
++    inject(app, {
++      method: 'GET',
++      url: '/API/PAYMENT-METHODS/cus_123?ignored=private',
++      headers: { ...headers, traceparent: `00-${traceId}-${parentId}-01` },
++    }),
++    inject(app, { method: 'GET', url: '/api/payment-methods/cus_456', headers }),
++  ]);
++  assert.deepEqual(responses.map((response) => response.statusCode), [200, 200]);
++
++  const spans = exporter.getFinishedSpans();
++  assert.equal(spans.length, 2);
++  for (const span of spans) {
++    assert.equal(span.name, 'GET /api/payment-methods/:customerId');
++    assert.equal(span.kind, SpanKind.SERVER);
++    assert.deepEqual(span.attributes, {
++      'http.request.method': 'GET',
++      'http.route': '/api/payment-methods/:customerId',
++      'http.response.status_code': 200,
++    });
++    assert.ok(span.duration[0] > 0 || span.duration[1] > 0);
++  }
++  assert.equal(spans.find((span) => span.spanContext().traceId === traceId)?.parentSpanId, parentId);
++  assert.equal(spans.filter((span) => span.parentSpanId === undefined).length, 1);
++});
++
++test('traces requests that end before route dispatch', async () => {
++  exporter.reset();
++  const responses = await Promise.all([
++    inject(app, { method: 'GET', url: '/missing/private' }),
++    inject(app, { method: 'GET', url: '/api/payment-methods/private' }),
++    inject(app, {
++      method: 'POST',
++      url: '/api/payments',
++      headers: { 'content-type': 'application/json' },
++      payload: '{',
++    }),
++  ]);
++  assert.deepEqual(responses.map((response) => response.statusCode), [404, 401, 400]);
++  const spans = exporter.getFinishedSpans();
++  assert.equal(spans.length, 3);
++  assert.deepEqual(spans.map((span) => span.attributes['http.response.status_code']).sort(), [400, 401, 404]);
++  for (const span of spans) {
++    assert.equal(span.name, span.attributes['http.request.method']);
++    assert.equal(span.attributes['http.route'], undefined);
++    assert.equal(span.status.code, SpanStatusCode.UNSET);
++  }
++});
++
++test('ends the payment span on a Stripe failure', async () => {
++  exporter.reset();
++  stripe.paymentIntents.create = (async () => { throw new Error('Stripe unavailable'); }) as never;
++  const response = await inject(app, {
++    method: 'POST',
++    url: '/api/payments',
++    headers,
++    payload: { amountCents: 500, currency: 'USD', customerId: 'cus_1' },
++  });
++  assert.equal(response.statusCode, 500);
++  const spans = exporter.getFinishedSpans();
++  assert.equal(spans.length, 1);
++  assert.equal(spans[0].name, 'POST /api/payments');
++  assert.equal(spans[0].status.code, SpanStatusCode.ERROR);
++  assert.equal(spans[0].attributes['http.response.status_code'], 500);
++});

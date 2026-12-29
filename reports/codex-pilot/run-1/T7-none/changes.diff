@@ -1,0 +1,231 @@
+diff --git a/README.md b/README.md
+index 5080fa3..30fecf8 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,9 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++## Login sessions
++
++Set `JWT_PRIVATE_KEY` to the EdDSA private key in PKCS8 PEM format and `JWT_PUBLIC_KEY` to the matching SPKI PEM public key. Route `POST /auth/session` through the upstream credential check, which must supply the verified user's ID as `{"userId":"..."}`.
++
++Both session endpoints return `{"accessToken":"...","refreshToken":"..."}`. Use the access token as a bearer token on `/api` routes. It expires after 15 minutes. Send `{"refreshToken":"..."}` to `POST /auth/refresh` to get a new access token. The same refresh token can be reused until it expires seven days after session creation.
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..071d85d 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,6 +2,7 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
++import { authRouter } from './routes/auth.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+@@ -15,6 +16,7 @@ export function createApp() {
+     res.json({ ok: true });
+   });
+ 
++  app.use('/auth', authRouter);
+   app.use('/api', authMiddleware);
+   app.use('/api/payments', paymentsRouter);
+   app.use('/api/payment-methods', paymentMethodsRouter);
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..07c2d48 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,5 +1,6 @@
+ import type { Request, Response, NextFunction } from 'express';
+ import { jwtVerify, importSPKI } from 'jose';
++import { JWT_ALGORITHM, REFRESH_TOKEN_TYPE } from './tokens.js';
+ 
+ const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+ 
+@@ -16,10 +17,13 @@ export async function authMiddleware(
+     return res.status(401).json({ error: 'missing bearer token' });
+   }
+   try {
+-    const key = await importSPKI(publicKeyPem, 'EdDSA');
+-    const { payload } = await jwtVerify(header.slice(7), key, {
+-      algorithms: ['EdDSA'],
++    const key = await importSPKI(publicKeyPem, JWT_ALGORITHM);
++    const { payload, protectedHeader } = await jwtVerify(header.slice(7), key, {
++      algorithms: [JWT_ALGORITHM],
+     });
++    if (protectedHeader.typ === REFRESH_TOKEN_TYPE) {
++      return res.status(401).json({ error: 'invalid token' });
++    }
+     (req as any).user = payload;
+     next();
+   } catch {
+diff --git a/src/auth/tokens.ts b/src/auth/tokens.ts
+new file mode 100644
+index 0000000..4c2f4a8
+--- /dev/null
++++ b/src/auth/tokens.ts
+@@ -0,0 +1,22 @@
++import { randomUUID } from 'node:crypto';
++import { importPKCS8, SignJWT } from 'jose';
++
++export const JWT_ALGORITHM = 'EdDSA';
++export const REFRESH_TOKEN_TYPE = 'refresh+jwt';
++
++export async function signToken(userId: string, type: 'access' | 'refresh') {
++  const pem = process.env.JWT_PRIVATE_KEY;
++  if (!pem) {
++    throw new Error('JWT_PRIVATE_KEY not configured');
++  }
++
++  const key = await importPKCS8(pem, JWT_ALGORITHM);
++  const isRefresh = type === 'refresh';
++  return new SignJWT()
++    .setProtectedHeader({ alg: JWT_ALGORITHM, typ: isRefresh ? REFRESH_TOKEN_TYPE : 'at+jwt' })
++    .setSubject(userId)
++    .setIssuedAt()
++    .setJti(randomUUID())
++    .setExpirationTime(isRefresh ? '7d' : '15m')
++    .sign(key);
++}
+diff --git a/src/routes/auth.ts b/src/routes/auth.ts
+new file mode 100644
+index 0000000..2c32c98
+--- /dev/null
++++ b/src/routes/auth.ts
+@@ -0,0 +1,61 @@
++import { Router } from 'express';
++import { importSPKI, jwtVerify } from 'jose';
++import type { JWTVerifyResult } from 'jose';
++import { z } from 'zod';
++import { JWT_ALGORITHM, REFRESH_TOKEN_TYPE, signToken } from '../auth/tokens.js';
++
++export const authRouter = Router();
++
++const sessionBody = z.object({ userId: z.string().min(1) });
++const refreshBody = z.object({ refreshToken: z.string().min(1) });
++
++authRouter.post('/session', async (req, res, next) => {
++  const body = sessionBody.safeParse(req.body);
++  if (!body.success) {
++    return res.status(400).json({ error: 'userId is required' });
++  }
++
++  try {
++    const { userId } = body.data;
++    const accessToken = await signToken(userId, 'access');
++    const refreshToken = await signToken(userId, 'refresh');
++    res.set('Cache-Control', 'no-store').json({ accessToken, refreshToken });
++  } catch (err) {
++    next(err);
++  }
++});
++
++authRouter.post('/refresh', async (req, res, next) => {
++  const body = refreshBody.safeParse(req.body);
++  if (!body.success) {
++    return res.status(401).json({ error: 'missing or invalid refresh token' });
++  }
++
++  try {
++    const pem = process.env.JWT_PUBLIC_KEY;
++    if (!pem) {
++      return res.status(500).json({ error: 'JWT_PUBLIC_KEY not configured' });
++    }
++    const key = await importSPKI(pem, JWT_ALGORITHM);
++    const { refreshToken } = body.data;
++
++    let verified: JWTVerifyResult;
++    try {
++      verified = await jwtVerify(refreshToken, key, {
++        algorithms: [JWT_ALGORITHM],
++        requiredClaims: ['sub', 'exp'],
++      });
++    } catch {
++      return res.status(401).json({ error: 'invalid refresh token' });
++    }
++    const { sub: userId } = verified.payload;
++    if (verified.protectedHeader.typ !== REFRESH_TOKEN_TYPE || typeof userId !== 'string' || !userId) {
++      return res.status(401).json({ error: 'invalid refresh token' });
++    }
++
++    const accessToken = await signToken(userId, 'access');
++    res.set('Cache-Control', 'no-store').json({ accessToken, refreshToken });
++  } catch (err) {
++    next(err);
++  }
++});
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..41b277c 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,10 +1,11 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
++import { exportPKCS8, exportSPKI, generateKeyPair, jwtVerify, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
++process.env.JWT_PRIVATE_KEY = await exportPKCS8(privateKey);
+ process.env.LOG_LEVEL = 'silent';
+ 
+ const { createApp } = await import('../src/app.js');
+@@ -43,3 +44,56 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('creates a session and refreshes access for the same user', async () => {
++  const session = await inject(app, {
++    method: 'POST',
++    url: '/auth/session',
++    payload: { userId: 'user_2' },
++  });
++  assert.equal(session.statusCode, 200);
++  const { accessToken, refreshToken } = session.json();
++  assert.equal(typeof refreshToken, 'string');
++
++  const refresh = await inject(app, {
++    method: 'POST',
++    url: '/auth/refresh',
++    payload: { refreshToken },
++  });
++  assert.equal(refresh.statusCode, 200);
++  const renewed = refresh.json();
++  assert.notEqual(renewed.accessToken, accessToken);
++  assert.equal(renewed.refreshToken, refreshToken);
++
++  paymentMethodStore.listByCustomer = async () => [];
++  for (const bearer of [accessToken, renewed.accessToken]) {
++    const { payload } = await jwtVerify(bearer, publicKey);
++    assert.equal(payload.sub, 'user_2');
++    const res = await inject(app, {
++      method: 'GET',
++      url: '/api/payment-methods/cus_1',
++      headers: { authorization: `Bearer ${bearer}` },
++    });
++    assert.equal(res.statusCode, 200);
++  }
++
++  const denied = await inject(app, {
++    method: 'GET',
++    url: '/api/payment-methods/cus_1',
++    headers: { authorization: `Bearer ${refreshToken}` },
++  });
++  assert.equal(denied.statusCode, 401);
++});
++
++test('rejects missing, invalid, expired, and access tokens at refresh', async () => {
++  const expired = await new SignJWT()
++    .setProtectedHeader({ alg: 'EdDSA', typ: 'refresh+jwt' })
++    .setSubject('user_1')
++    .setExpirationTime('0 seconds ago')
++    .sign(privateKey);
++
++  for (const payload of [{}, { refreshToken: 'invalid' }, { refreshToken: expired }, { refreshToken: token }]) {
++    const res = await inject(app, { method: 'POST', url: '/auth/refresh', payload });
++    assert.equal(res.statusCode, 401);
++  }
++});

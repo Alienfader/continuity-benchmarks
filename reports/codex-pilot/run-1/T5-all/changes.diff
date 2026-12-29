@@ -1,0 +1,282 @@
+diff --git a/README.md b/README.md
+index 5080fa3..5e80640 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,7 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++Receipt delivery uses the BullMQ `receipts` queue. Set `REDIS_URL` to a `redis://` or `rediss://` connection URL and apply `migrations/001_processed_events.sql` to the PostgreSQL database before starting the app. Delivery gets five retries with exponential backoff starting at one second. Exhausted jobs stay in BullMQ's failed set for inspection and replay.
++
++A payment request returns `201` once Stripe creates the intent and Redis acknowledges the receipt job. If enqueueing fails, the API returns `503` with the existing payment intent ID for reconciliation.
+diff --git a/migrations/001_processed_events.sql b/migrations/001_processed_events.sql
+new file mode 100644
+index 0000000..c108415
+--- /dev/null
++++ b/migrations/001_processed_events.sql
+@@ -0,0 +1,3 @@
++CREATE TABLE IF NOT EXISTS processed_events (
++  id text PRIMARY KEY
++);
+diff --git a/package.json b/package.json
+index 3a845e4..ed297bb 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,7 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "bullmq": "^5.81.6",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..295e9d9 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,10 +2,11 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+-import { paymentsRouter } from './routes/payments.js';
++import { createPaymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { startReceiptJobs } from './jobs/receipts.js';
+ 
+-export function createApp() {
++export function createApp(receiptJobs = startReceiptJobs()) {
+   const app = express();
+ 
+   app.use(express.json());
+@@ -16,8 +17,8 @@ export function createApp() {
+   });
+ 
+   app.use('/api', authMiddleware);
+-  app.use('/api/payments', paymentsRouter);
++  app.use('/api/payments', createPaymentsRouter(receiptJobs.enqueue));
+   app.use('/api/payment-methods', paymentMethodsRouter);
+ 
+-  return app;
++  return Object.assign(app, { closeReceiptJobs: receiptJobs.close });
+ }
+diff --git a/src/db/schema.ts b/src/db/schema.ts
+index 0fe8510..c870c03 100644
+--- a/src/db/schema.ts
++++ b/src/db/schema.ts
+@@ -12,3 +12,7 @@ export const paymentMethods = pgTable('payment_methods', {
+   brand: text('brand').notNull(),
+   last4: text('last4').notNull(),
+ });
++
++export const processedEvents = pgTable('processed_events', {
++  id: text('id').primaryKey(),
++});
+diff --git a/src/jobs/receipts.ts b/src/jobs/receipts.ts
+new file mode 100644
+index 0000000..4a86aab
+--- /dev/null
++++ b/src/jobs/receipts.ts
+@@ -0,0 +1,65 @@
++import { Queue, Worker } from 'bullmq';
++import { setTimeout } from 'node:timers/promises';
++import { z } from 'zod';
++import { db } from '../db/client.js';
++import { processedEvents } from '../db/schema.js';
++import { mailer, type Receipt } from '../email.js';
++import { logger } from '../logger.js';
++
++const queueName = 'receipts';
++const redisUrlSchema = z.string().url().regex(/^rediss?:\/\//);
++const enqueueTimeoutMs = 5000;
++
++export function startReceiptJobs() {
++  const url = redisUrlSchema.parse(process.env.REDIS_URL);
++  const queue = new Queue<Receipt>(queueName, {
++    connection: {
++      url,
++      enableOfflineQueue: false,
++      maxRetriesPerRequest: 1,
++      commandTimeout: enqueueTimeoutMs,
++    },
++    defaultJobOptions: {
++      attempts: 6,
++      backoff: { type: 'exponential', delay: 1000 },
++      removeOnComplete: true,
++      removeOnFail: false,
++    },
++  });
++  queue.on('error', (err) => logger.error({ err }, 'receipt queue error'));
++
++  const worker = new Worker<Receipt>(queueName, async (job) => {
++    await db.transaction(async (tx) => {
++      const [event] = await tx.insert(processedEvents)
++        .values({ id: `receipt:${job.data.paymentIntentId}` })
++        .onConflictDoNothing()
++        .returning();
++
++      if (event) await mailer.sendReceipt(job.data);
++    });
++  }, { connection: { url } });
++  worker.on('error', (err) => logger.error({ err }, 'receipt worker error'));
++  worker.on('failed', (job, err) => {
++    logger.error({ err, jobId: job?.id, attemptsMade: job?.attemptsMade }, 'receipt job failed');
++  });
++
++  return {
++    async enqueue(receipt: Receipt) {
++      const timeout = new AbortController();
++      try {
++        await Promise.race([
++          queue.waitUntilReady(),
++          setTimeout(enqueueTimeoutMs, undefined, { signal: timeout.signal }).then(() => {
++            throw new Error('Timed out waiting for the receipt queue');
++          }),
++        ]);
++      } finally {
++        timeout.abort();
++      }
++      await queue.add('send', receipt, { jobId: `receipt-${receipt.paymentIntentId}` });
++    },
++    async close() {
++      await Promise.all([worker.close(), queue.close()]);
++    },
++  };
++}
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..3a99450 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -1,5 +1,6 @@
+ import { Router } from 'express';
+ import { z } from 'zod';
++import type { Receipt } from '../email.js';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
+ 
+@@ -9,21 +10,40 @@ const CreatePaymentSchema = z.object({
+   customerId: z.string().min(1),
+ });
+ 
+-export const paymentsRouter = Router();
++export function createPaymentsRouter(enqueueReceipt: (receipt: Receipt) => Promise<void>) {
++  const router = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
+-  const parsed = CreatePaymentSchema.safeParse(req.body);
+-  if (!parsed.success) {
+-    return res.status(400).json({ errors: parsed.error.flatten() });
+-  }
+-  const { amountCents, currency, customerId } = parsed.data;
++  router.post('/', async (req, res, next) => {
++    const parsed = CreatePaymentSchema.safeParse(req.body);
++    if (!parsed.success) {
++      return res.status(400).json({ errors: parsed.error.flatten() });
++    }
++    const { amountCents, currency, customerId } = parsed.data;
+ 
+-  const intent = await stripe.paymentIntents.create({
+-    amount: amountCents,
+-    currency,
+-    customer: customerId,
++    try {
++      const intent = await stripe.paymentIntents.create({
++        amount: amountCents,
++        currency,
++        customer: customerId,
++      });
++
++      const receipt = { paymentIntentId: intent.id, customerId };
++      logger.info(receipt, 'payment intent created');
++      try {
++        await enqueueReceipt(receipt);
++      } catch (err) {
++        logger.error({ err, ...receipt }, 'could not queue payment receipt');
++        return res.status(503).json({
++          error: 'Payment intent created, but receipt could not be queued',
++          paymentIntentId: intent.id,
++        });
++      }
++
++      return res.status(201).json({ clientSecret: intent.client_secret });
++    } catch (err) {
++      next(err);
++    }
+   });
+ 
+-  logger.info({ paymentIntentId: intent.id, customerId }, 'payment intent created');
+-  res.status(201).json({ clientSecret: intent.client_secret });
+-});
++  return router;
++}
+diff --git a/src/server.ts b/src/server.ts
+index 1a6695e..d6793df 100644
+--- a/src/server.ts
++++ b/src/server.ts
+@@ -2,6 +2,10 @@ import { createApp } from './app.js';
+ import { logger } from './logger.js';
+ 
+ const port = Number(process.env.PORT ?? 3000);
+-createApp().listen(port, () => {
++const app = createApp();
++const server = app.listen(port, () => {
+   logger.info({ port }, 'paydash-api listening');
+ });
++server.once('close', () => {
++  void app.closeReceiptJobs().catch((err) => logger.error({ err }, 'could not close receipt jobs'));
++});
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..49ab46b 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -2,6 +2,7 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
++import type { Receipt } from '../src/email.js';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+@@ -11,7 +12,13 @@ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
+-const app = createApp() as unknown as Parameters<typeof inject>[0];
++const receipts: Receipt[] = [];
++const app = createApp({
++  async enqueue(receipt) {
++    receipts.push(receipt);
++  },
++  async close() {},
++}) as unknown as Parameters<typeof inject>[0];
+ const token = await new SignJWT({ sub: 'user_1' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
+ const headers = { authorization: `Bearer ${token}` };
+ 
+@@ -35,6 +42,27 @@ test('creates a payment intent', async () => {
+   });
+   assert.equal(res.statusCode, 201);
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  assert.deepEqual(receipts, [{ paymentIntentId: 'pi_1', customerId: 'cus_1' }]);
++});
++
++test('reports the existing payment intent when receipt enqueueing fails', async (t) => {
++  t.mock.method(stripe.paymentIntents, 'create', async () => ({ id: 'pi_2' }));
++  const appWithUnavailableQueue = createApp({
++    async enqueue() {
++      throw new Error('Redis unavailable');
++    },
++    async close() {},
++  }) as unknown as Parameters<typeof inject>[0];
++
++  const res = await inject(appWithUnavailableQueue, {
++    method: 'POST',
++    url: '/api/payments',
++    headers,
++    payload: { amountCents: 500, currency: 'USD', customerId: 'cus_1' },
++  });
++
++  assert.equal(res.statusCode, 503);
++  assert.equal(res.json().paymentIntentId, 'pi_2');
+ });
+ 
+ test('lists payment methods', async () => {

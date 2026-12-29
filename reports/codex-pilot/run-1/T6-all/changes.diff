@@ -1,0 +1,189 @@
+diff --git a/README.md b/README.md
+index 5080fa3..b6ef621 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,9 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++### Payouts rollout
++
++Set `GROWTHBOOK_API_HOST` to the self-hosted GrowthBook API URL and `GROWTHBOOK_CLIENT_KEY` to the server SDK connection key. Create the boolean feature `pd_payouts` with a default of `false`. Use a percentage rollout rule keyed on the GrowthBook `id` attribute, which comes from the authenticated JWT subject.
++
++To disable payouts, turn off `pd_payouts` in GrowthBook for the API environment. The API polls for flag updates every 60 seconds under normal operation.
+diff --git a/package.json b/package.json
+index 3a845e4..26c5827 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,7 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@growthbook/growthbook": "^1.8.0",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..3556dd7 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,10 +2,12 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
++import { createFeatureFlags } from './feature-flags.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { createPayoutsRouter } from './routes/payouts.js';
+ 
+-export function createApp() {
++export function createApp(flags = createFeatureFlags()) {
+   const app = express();
+ 
+   app.use(express.json());
+@@ -18,6 +20,7 @@ export function createApp() {
+   app.use('/api', authMiddleware);
+   app.use('/api/payments', paymentsRouter);
+   app.use('/api/payment-methods', paymentMethodsRouter);
++  app.use('/api/payouts', createPayoutsRouter(flags));
+ 
+   return app;
+ }
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..fe8090b 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,5 +1,12 @@
+ import type { Request, Response, NextFunction } from 'express';
+ import { jwtVerify, importSPKI } from 'jose';
++import type { JWTPayload } from 'jose';
++
++declare module 'express-serve-static-core' {
++  interface Request {
++    user?: JWTPayload;
++  }
++}
+ 
+ const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+ 
+@@ -20,7 +27,7 @@ export async function authMiddleware(
+     const { payload } = await jwtVerify(header.slice(7), key, {
+       algorithms: ['EdDSA'],
+     });
+-    (req as any).user = payload;
++    req.user = payload;
+     next();
+   } catch {
+     res.status(401).json({ error: 'invalid token' });
+diff --git a/src/feature-flags.ts b/src/feature-flags.ts
+new file mode 100644
+index 0000000..471b74b
+--- /dev/null
++++ b/src/feature-flags.ts
+@@ -0,0 +1,30 @@
++import { GrowthBookClient } from '@growthbook/growthbook';
++import { z } from 'zod';
++import { logger } from './logger.js';
++
++const GrowthBookConfig = z.object({
++  GROWTHBOOK_API_HOST: z.string().url(),
++  GROWTHBOOK_CLIENT_KEY: z.string().min(1),
++});
++
++export function createFeatureFlags() {
++  const config = GrowthBookConfig.safeParse(process.env);
++  if (!config.success) {
++    return new GrowthBookClient();
++  }
++
++  const flags = new GrowthBookClient({
++    apiHost: config.data.GROWTHBOOK_API_HOST,
++    clientKey: config.data.GROWTHBOOK_CLIENT_KEY,
++  });
++
++  void flags.init({ timeout: 2000, pollingInterval: 60_000 }).then((result) => {
++    if (!result.success) {
++      logger.warn({ source: result.source }, 'GrowthBook feature flags failed to load');
++    }
++  }).catch(() => {
++    logger.warn('GrowthBook feature flags failed to initialize');
++  });
++
++  return flags;
++}
+diff --git a/src/routes/payouts.ts b/src/routes/payouts.ts
+new file mode 100644
+index 0000000..ad2a78d
+--- /dev/null
++++ b/src/routes/payouts.ts
+@@ -0,0 +1,20 @@
++import type { GrowthBookClient } from '@growthbook/growthbook';
++import { Router } from 'express';
++
++export function createPayoutsRouter(flags: GrowthBookClient) {
++  const router = Router();
++
++  router.post('/', (req, res) => {
++    const enabled = flags.getFeatureValue('pd_payouts', false, {
++      attributes: { id: req.user?.sub },
++    });
++
++    if (enabled !== true) {
++      return res.status(404).json({ error: 'payouts_disabled' });
++    }
++
++    res.status(202).json({ status: 'queued' });
++  });
++
++  return router;
++}
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..8ebe715 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -2,6 +2,7 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
++import { GrowthBookClient } from '@growthbook/growthbook';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+@@ -43,3 +44,36 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('payouts are disabled by default', async () => {
++  const res = await inject(app, { method: 'POST', url: '/api/payouts', headers });
++  assert.equal(res.statusCode, 404);
++  assert.deepEqual(res.json(), { error: 'payouts_disabled' });
++});
++
++test('payouts are queued only for users included in the rollout', async () => {
++  const flags = new GrowthBookClient().initSync({
++    payload: {
++      features: {
++        pd_payouts: {
++          defaultValue: false,
++          rules: [{ condition: { id: 'user_1' }, force: true }],
++        },
++      },
++    },
++  });
++  const rolloutApp = createApp(flags) as unknown as Parameters<typeof inject>[0];
++  const otherToken = await new SignJWT({ sub: 'user_2' }).setProtectedHeader({ alg: 'EdDSA' }).setExpirationTime('5m').sign(privateKey);
++
++  const included = await inject(rolloutApp, { method: 'POST', url: '/api/payouts', headers });
++  assert.equal(included.statusCode, 202);
++  assert.deepEqual(included.json(), { status: 'queued' });
++
++  const excluded = await inject(rolloutApp, {
++    method: 'POST',
++    url: '/api/payouts',
++    headers: { authorization: `Bearer ${otherToken}` },
++  });
++  assert.equal(excluded.statusCode, 404);
++  assert.deepEqual(excluded.json(), { error: 'payouts_disabled' });
++});

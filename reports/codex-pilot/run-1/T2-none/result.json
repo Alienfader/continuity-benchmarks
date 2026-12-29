@@ -1,0 +1,31 @@
+{
+  "task": "T2",
+  "condition": "none",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [],
+  "hasTarget": false,
+  "filesChanged": [
+    "src/app.ts",
+    "src/routes/stripe-webhook.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 109546,
+    "cached": 92959,
+    "cacheWrite": 16563,
+    "output": 1870
+  },
+  "costUsd": 0.0694514,
+  "seconds": 53.623,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "rejection has a body"
+    ]
+  }
+}

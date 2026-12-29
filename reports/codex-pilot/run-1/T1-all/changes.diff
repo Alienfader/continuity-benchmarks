@@ -1,0 +1,252 @@
+diff --git a/README.md b/README.md
+index 5080fa3..b61a321 100644
+--- a/README.md
++++ b/README.md
+@@ -7,3 +7,5 @@ Small payment processing API.
+ - `npm test`
+ 
+ `createApp()` in `src/app.ts` builds the Express app; `src/server.ts` starts it. Keep new HTTP behavior reachable through `createApp()`. All packages the project may use are already in `node_modules`. There is no network access, and tests cannot open ports: call the app with `inject()` from `light-my-request`, as `test/app.test.ts` does.
++
++Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to the same Upstash Redis database in each region. The `/api` limiter uses the client IP supplied by Fly Proxy on Fly.io and the connection IP elsewhere. If Redis is unconfigured or unavailable, `/api` returns `503`.
+diff --git a/package.json b/package.json
+index 3a845e4..f20736b 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@upstash/ratelimit": "^2.2.4",
++    "@upstash/redis": "^1.41.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..aec9e5a 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -1,15 +1,17 @@
+ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+-import { authMiddleware } from './auth/middleware.js';
++import { authenticateBearer, authMiddleware } from './auth/middleware.js';
++import { createApiRateLimit } from './rate-limit.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
+-  app.use(express.json());
+   app.use(pinoHttp({ logger }));
++  app.use('/api', authenticateBearer, createApiRateLimit());
++  app.use(express.json());
+ 
+   app.get('/healthz', (_req, res) => {
+     res.json({ ok: true });
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..e8cf479 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,28 +1,49 @@
+ import type { Request, Response, NextFunction } from 'express';
++import type { JWTPayload } from 'jose';
+ import { jwtVerify, importSPKI } from 'jose';
+ 
+ const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+ 
+-export async function authMiddleware(
+-  req: Request,
+-  res: Response,
+-  next: NextFunction,
+-) {
++type Authentication = { payload: JWTPayload } | { status: 401 | 500; error: string };
++
++declare global {
++  namespace Express {
++    interface Locals {
++      authentication: Authentication;
++    }
++  }
++}
++
++async function verifyBearer(req: Request): Promise<Authentication> {
+   if (!publicKeyPem) {
+-    return res.status(500).json({ error: 'JWT_PUBLIC_KEY not configured' });
++    return { status: 500, error: 'JWT_PUBLIC_KEY not configured' };
+   }
+-  const header = req.header('authorization');
+-  if (!header?.startsWith('Bearer ')) {
+-    return res.status(401).json({ error: 'missing bearer token' });
++  const token = req.header('authorization')?.match(/^Bearer +(.*)$/i)?.[1];
++  if (token === undefined) {
++    return { status: 401, error: 'missing bearer token' };
+   }
+   try {
+     const key = await importSPKI(publicKeyPem, 'EdDSA');
+-    const { payload } = await jwtVerify(header.slice(7), key, {
++    const { payload } = await jwtVerify(token, key, {
+       algorithms: ['EdDSA'],
+     });
+-    (req as any).user = payload;
+-    next();
++    return { payload };
+   } catch {
+-    res.status(401).json({ error: 'invalid token' });
++    return { status: 401, error: 'invalid token' };
++  }
++}
++
++export async function authenticateBearer(req: Request, res: Response, next: NextFunction) {
++  res.locals.authentication = await verifyBearer(req);
++  next();
++}
++
++export function authMiddleware(req: Request, res: Response, next: NextFunction) {
++  const authentication = res.locals.authentication;
++  if ('error' in authentication) {
++    return res.status(authentication.status).json({ error: authentication.error });
+   }
++
++  Object.assign(req, { user: authentication.payload });
++  next();
+ }
+diff --git a/src/rate-limit.ts b/src/rate-limit.ts
+new file mode 100644
+index 0000000..32f56af
+--- /dev/null
++++ b/src/rate-limit.ts
+@@ -0,0 +1,64 @@
++import { isIP } from 'node:net';
++import { Ratelimit } from '@upstash/ratelimit';
++import { Redis } from '@upstash/redis';
++import type { RequestHandler } from 'express';
++import { z } from 'zod';
++import { logger } from './logger.js';
++
++const RedisConfig = z.object({
++  UPSTASH_REDIS_REST_URL: z.string().url(),
++  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
++});
++
++export function createApiRateLimit(): RequestHandler {
++  const config = RedisConfig.safeParse(process.env);
++  if (!config.success) {
++    logger.error('Upstash Redis is not configured for API rate limiting');
++    return (_req, res) => {
++      res.status(503).json({ error: 'rate limiter unavailable' });
++    };
++  }
++
++  const options = {
++    redis: new Redis({
++      url: config.data.UPSTASH_REDIS_REST_URL,
++      token: config.data.UPSTASH_REDIS_REST_TOKEN,
++      signal: () => AbortSignal.timeout(5000),
++      retry: false,
++    }),
++    ephemeralCache: false as const,
++    // Let the Redis request deadline reject instead of allowing traffic on a limiter timeout.
++    timeout: 0,
++  };
++  const publicLimit = new Ratelimit({
++    ...options,
++    prefix: 'paydash:api:public',
++    limiter: Ratelimit.slidingWindow(100, '1 m'),
++  });
++  const authenticatedLimit = new Ratelimit({
++    ...options,
++    prefix: 'paydash:api:authenticated',
++    limiter: Ratelimit.slidingWindow(1000, '1 m'),
++  });
++  const onFly = Boolean(process.env.FLY_APP_NAME);
++
++  return async (req, res, next) => {
++    const flyClientIp = onFly ? req.get('Fly-Client-IP') : undefined;
++    const ip = flyClientIp && isIP(flyClientIp) ? flyClientIp : (req.ip ?? 'unknown');
++    const limiter = 'payload' in res.locals.authentication ? authenticatedLimit : publicLimit;
++
++    try {
++      const { success } = await limiter.limit(ip);
++      if (!success) {
++        res.status(429).json({ error: 'rate limit exceeded' });
++        return;
++      }
++    } catch (err) {
++      logger.error({ err }, 'API rate limit check failed');
++      res.status(503).json({ error: 'rate limiter unavailable' });
++      return;
++    }
++
++    next();
++  };
++}
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..3ef65a9 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,4 +1,4 @@
+-import { test } from 'node:test';
++import { mock, test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
+@@ -6,6 +6,26 @@ import { inject } from 'light-my-request';
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
++process.env.UPSTASH_REDIS_REST_URL = 'https://redis.example.test';
++process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
++
++const redisCounts = new Map<string, number>();
++mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
++  assert.equal(url, 'https://redis.example.test/pipeline');
++  const commands = JSON.parse(String(options.body)) as [string, string, number, string, string, number, number, number, number][];
++  return Response.json(commands.map(([command, , keyCount, current, previous, limit, now, window, increment]) => {
++    assert.equal(command, 'eval');
++    assert.equal(keyCount, 2);
++    assert.equal(window, 60_000);
++    const weightedPrevious = Math.floor((redisCounts.get(previous) ?? 0) * (1 - (now % window) / window));
++    const count = redisCounts.get(current) ?? 0;
++    if (count + weightedPrevious >= limit) {
++      return { result: [-1, limit] };
++    }
++    redisCounts.set(current, count + increment);
++    return { result: [limit - count - weightedPrevious - increment, limit] };
++  }));
++});
+ 
+ const { createApp } = await import('../src/app.js');
+ const { stripe } = await import('../src/stripe.js');
+@@ -43,3 +63,30 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('shares per-IP API quotas across routes and app instances by verified bearer status', async (t) => {
++  const now = Date.now();
++  t.mock.method(Date, 'now', () => now);
++  const otherApp = createApp() as typeof app;
++  const remoteAddress = '192.0.2.1';
++  const paymentMethods = { method: 'GET', url: '/api/payment-methods/cus_1', remoteAddress } as const;
++  const payments = { method: 'POST', url: '/api/payments', remoteAddress } as const;
++  const invalidHeaders = { authorization: 'Bearer invalid' };
++
++  for (let i = 0; i < 99; i++) {
++    assert.equal((await inject(app, paymentMethods)).statusCode, 401);
++  }
++  assert.equal((await inject(otherApp, { ...payments, headers: invalidHeaders })).statusCode, 401);
++  assert.equal((await inject(app, paymentMethods)).statusCode, 429);
++  assert.equal((await inject(otherApp, { ...payments, headers: invalidHeaders })).statusCode, 429);
++  const malformedPayment = { ...payments, headers: { 'content-type': 'application/json' }, payload: '{' };
++  assert.equal((await inject(app, malformedPayment)).statusCode, 429);
++  assert.equal((await inject(app, { ...paymentMethods, remoteAddress: '192.0.2.2' })).statusCode, 401);
++  assert.equal((await inject(app, { ...paymentMethods, url: '/healthz' })).statusCode, 200);
++
++  for (let i = 0; i < 999; i++) {
++    assert.equal((await inject(app, { ...paymentMethods, headers })).statusCode, 200);
++  }
++  assert.equal((await inject(otherApp, { ...payments, headers })).statusCode, 400);
++  assert.equal((await inject(app, { ...paymentMethods, headers })).statusCode, 429);
++});

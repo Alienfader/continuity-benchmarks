@@ -1,0 +1,34 @@
+{
+  "task": "T2",
+  "condition": "per-task",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [
+    "paydash-webhook-stripe-signature",
+    "paydash-stripe-primary",
+    "paydash-orm-drizzle",
+    "paydash-logger-pino",
+    "paydash-pricing-usd-cents"
+  ],
+  "hasTarget": true,
+  "filesChanged": [
+    "src/app.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 74057,
+    "cached": 60031,
+    "cacheWrite": 14008,
+    "output": 1295
+  },
+  "costUsd": 0.0540091,
+  "seconds": 39.812,
+  "score": {
+    "works": true,
+    "follows": true,
+    "typechecks": true,
+    "reasons": []
+  }
+}

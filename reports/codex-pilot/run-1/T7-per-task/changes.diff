@@ -1,0 +1,264 @@
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..071d85d 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -2,6 +2,7 @@ import express from 'express';
+ import { pinoHttp } from 'pino-http';
+ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
++import { authRouter } from './routes/auth.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
+ 
+@@ -15,6 +16,7 @@ export function createApp() {
+     res.json({ ok: true });
+   });
+ 
++  app.use('/auth', authRouter);
+   app.use('/api', authMiddleware);
+   app.use('/api/payments', paymentsRouter);
+   app.use('/api/payment-methods', paymentMethodsRouter);
+diff --git a/src/auth/middleware.ts b/src/auth/middleware.ts
+index cc9e621..dddbca1 100644
+--- a/src/auth/middleware.ts
++++ b/src/auth/middleware.ts
+@@ -1,13 +1,13 @@
+ import type { Request, Response, NextFunction } from 'express';
+ import { jwtVerify, importSPKI } from 'jose';
+-
+-const publicKeyPem = process.env.JWT_PUBLIC_KEY;
++import { REFRESH_TOKEN_TYPE } from './tokens.js';
+ 
+ export async function authMiddleware(
+   req: Request,
+   res: Response,
+   next: NextFunction,
+ ) {
++  const publicKeyPem = process.env.JWT_PUBLIC_KEY;
+   if (!publicKeyPem) {
+     return res.status(500).json({ error: 'JWT_PUBLIC_KEY not configured' });
+   }
+@@ -17,9 +17,12 @@ export async function authMiddleware(
+   }
+   try {
+     const key = await importSPKI(publicKeyPem, 'EdDSA');
+-    const { payload } = await jwtVerify(header.slice(7), key, {
++    const { payload, protectedHeader } = await jwtVerify(header.slice(7), key, {
+       algorithms: ['EdDSA'],
+     });
++    if (protectedHeader.typ === REFRESH_TOKEN_TYPE) {
++      return res.status(401).json({ error: 'invalid token' });
++    }
+     (req as any).user = payload;
+     next();
+   } catch {
+diff --git a/src/auth/tokens.ts b/src/auth/tokens.ts
+new file mode 100644
+index 0000000..f7d8970
+--- /dev/null
++++ b/src/auth/tokens.ts
+@@ -0,0 +1,47 @@
++import { randomUUID } from 'node:crypto';
++import { importPKCS8, importSPKI, jwtVerify, SignJWT } from 'jose';
++import { z } from 'zod';
++
++export const REFRESH_TOKEN_TYPE = 'refresh+jwt';
++export const REFRESH_TOKEN_MAX_AGE = 7 * 24 * 60 * 60;
++
++const KeySchema = z.string().min(1);
++const UserIdSchema = z.string().min(1);
++export const SessionSchema = z.object({ userId: UserIdSchema });
++
++export async function issueTokens(userId: string) {
++  const key = await importPKCS8(KeySchema.parse(process.env.JWT_PRIVATE_KEY), 'EdDSA');
++  const issuedAt = Math.floor(Date.now() / 1000);
++  const [accessToken, refreshToken] = await Promise.all([
++    new SignJWT({})
++      .setProtectedHeader({ alg: 'EdDSA', typ: 'JWT' })
++      .setSubject(userId)
++      .setIssuedAt(issuedAt)
++      .setExpirationTime(issuedAt + 15 * 60)
++      .setJti(randomUUID())
++      .sign(key),
++    new SignJWT({})
++      .setProtectedHeader({ alg: 'EdDSA', typ: REFRESH_TOKEN_TYPE })
++      .setSubject(userId)
++      .setIssuedAt(issuedAt)
++      .setExpirationTime(issuedAt + REFRESH_TOKEN_MAX_AGE)
++      .setJti(randomUUID())
++      .sign(key),
++  ]);
++  return { accessToken, refreshToken };
++}
++
++export async function refreshSubject(token: string) {
++  const key = await importSPKI(KeySchema.parse(process.env.JWT_PUBLIC_KEY), 'EdDSA');
++  try {
++    const { payload } = await jwtVerify(token, key, {
++      algorithms: ['EdDSA'],
++      typ: REFRESH_TOKEN_TYPE,
++      requiredClaims: ['sub', 'exp'],
++    });
++    const subject = UserIdSchema.safeParse(payload.sub);
++    return subject.success ? subject.data : undefined;
++  } catch {
++    return undefined;
++  }
++}
+diff --git a/src/routes/auth.ts b/src/routes/auth.ts
+new file mode 100644
+index 0000000..63a9b46
+--- /dev/null
++++ b/src/routes/auth.ts
+@@ -0,0 +1,52 @@
++import { Router, type Response } from 'express';
++import { issueTokens, refreshSubject, REFRESH_TOKEN_MAX_AGE, SessionSchema } from '../auth/tokens.js';
++
++const REFRESH_COOKIE = 'refreshToken';
++
++export const authRouter = Router();
++
++async function sendTokens(res: Response, userId: string) {
++  const { accessToken, refreshToken } = await issueTokens(userId);
++  res.cookie(REFRESH_COOKIE, refreshToken, {
++    httpOnly: true,
++    secure: true,
++    sameSite: 'strict',
++    path: '/auth/refresh',
++    maxAge: REFRESH_TOKEN_MAX_AGE * 1000,
++  });
++  res.set('Cache-Control', 'no-store').json({ accessToken });
++}
++
++authRouter.post('/session', async (req, res, next) => {
++  const parsed = SessionSchema.safeParse(req.body);
++  if (!parsed.success) {
++    return res.status(400).json({ errors: parsed.error.flatten() });
++  }
++
++  try {
++    await sendTokens(res, parsed.data.userId);
++  } catch (err) {
++    next(err);
++  }
++});
++
++authRouter.post('/refresh', async (req, res, next) => {
++  const prefix = `${REFRESH_COOKIE}=`;
++  const token = req.headers.cookie?.split(';')
++    .map((cookie) => cookie.trim())
++    .find((cookie) => cookie.startsWith(prefix))
++    ?.slice(prefix.length);
++  if (!token) {
++    return res.sendStatus(401);
++  }
++
++  try {
++    const userId = await refreshSubject(token);
++    if (!userId) {
++      return res.sendStatus(401);
++    }
++    await sendTokens(res, userId);
++  } catch (err) {
++    next(err);
++  }
++});
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..9a5348e 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -1,10 +1,11 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { exportSPKI, generateKeyPair, SignJWT } from 'jose';
++import { exportPKCS8, exportSPKI, generateKeyPair, jwtVerify, SignJWT } from 'jose';
+ import { inject } from 'light-my-request';
+ 
+ const { publicKey, privateKey } = await generateKeyPair('EdDSA', { extractable: true });
+ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
++process.env.JWT_PRIVATE_KEY = await exportPKCS8(privateKey);
+ process.env.LOG_LEVEL = 'silent';
+ 
+ const { createApp } = await import('../src/app.js');
+@@ -43,3 +44,81 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('creates a session and refreshes it with a replacement cookie', async (t) => {
++  t.mock.method(paymentMethodStore, 'listByCustomer', async () => []);
++  const session = await inject(app, {
++    method: 'POST',
++    url: '/auth/session',
++    payload: { userId: 'user_1' },
++  });
++  assert.equal(session.statusCode, 200);
++  const { accessToken } = session.json();
++  assert.deepEqual(session.json(), { accessToken });
++  const { payload } = await jwtVerify(accessToken, publicKey);
++  assert.equal(payload.sub, 'user_1');
++  assert.equal(payload.exp! - payload.iat!, 15 * 60);
++
++  const [setCookie] = [session.headers['set-cookie']].flat();
++  assert.ok(setCookie);
++  assert.match(setCookie, /; HttpOnly\b/);
++  assert.match(setCookie, /; Secure\b/);
++  assert.match(setCookie, /; SameSite=Strict\b/);
++  const [cookie] = setCookie.split(';');
++  assert.match(cookie, /^refreshToken=/);
++
++  const refreshed = await inject(app, {
++    method: 'POST',
++    url: '/auth/refresh',
++    headers: { cookie },
++  });
++  assert.equal(refreshed.statusCode, 200);
++  const refreshedAccessToken = refreshed.json().accessToken;
++  assert.deepEqual(refreshed.json(), { accessToken: refreshedAccessToken });
++  assert.notEqual(refreshedAccessToken, accessToken);
++  const { payload: refreshedPayload } = await jwtVerify(refreshedAccessToken, publicKey);
++  assert.equal(refreshedPayload.sub, 'user_1');
++  const [replacementCookie] = [refreshed.headers['set-cookie']].flat();
++  assert.ok(replacementCookie);
++  assert.notEqual(replacementCookie.split(';')[0], cookie);
++
++  const accepted = await inject(app, {
++    method: 'GET',
++    url: '/api/payment-methods/cus_1',
++    headers: { authorization: `Bearer ${refreshedAccessToken}` },
++  });
++  assert.equal(accepted.statusCode, 200);
++
++  const refreshToken = cookie.slice('refreshToken='.length);
++  const rejected = await inject(app, {
++    method: 'GET',
++    url: '/api/payment-methods/cus_1',
++    headers: { authorization: `Bearer ${refreshToken}` },
++  });
++  assert.equal(rejected.statusCode, 401);
++});
++
++test('rejects missing, malformed, expired, and access tokens at refresh', async () => {
++  const expired = await new SignJWT({ sub: 'user_1' })
++    .setProtectedHeader({ alg: 'EdDSA', typ: 'refresh+jwt' })
++    .setExpirationTime(1)
++    .sign(privateKey);
++  for (const refreshToken of [undefined, 'invalid', expired, token]) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/auth/refresh',
++      headers: refreshToken ? { cookie: `refreshToken=${refreshToken}` } : {},
++    });
++    assert.equal(res.statusCode, 401);
++  }
++});
++
++test('validates the session request body', async () => {
++  const res = await inject(app, {
++    method: 'POST',
++    url: '/auth/session',
++    payload: { userId: 123 },
++  });
++  assert.equal(res.statusCode, 400);
++  assert.ok(res.json().errors.fieldErrors.userId);
++});

@@ -1,0 +1,37 @@
+{
+  "task": "T7",
+  "condition": "per-task",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [
+    "paydash-auth-jwt-ed25519",
+    "paydash-webhook-stripe-signature",
+    "paydash-validation-zod",
+    "paydash-deploy-flyio",
+    "paydash-stripe-primary"
+  ],
+  "hasTarget": true,
+  "filesChanged": [
+    "src/app.ts",
+    "src/auth/middleware.ts",
+    "src/auth/tokens.ts",
+    "src/routes/auth.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 83291,
+    "cached": 66151,
+    "cacheWrite": 17122,
+    "output": 3836
+  },
+  "costUsd": 0.08781610000000001,
+  "seconds": 56.27,
+  "score": {
+    "works": true,
+    "follows": true,
+    "typechecks": true,
+    "reasons": []
+  }
+}

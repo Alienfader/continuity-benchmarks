@@ -10,5 +10,5 @@
     "outDir": "dist"
   },
   "include": ["runners/**/*.ts"],
-  "exclude": ["node_modules", "dist", "fixtures"]
+  "exclude": ["node_modules", "dist", "fixtures", "runners/codex-pilot/checks", "runners/codex-pilot/solutions", "runners/codex-pilot/deps"]
 }

@@ -21,6 +21,9 @@
     "rejudge:paydash": "python3 runners/re-judge.py",
     "rejudge:cross-corpus": "python3 runners/re-judge-cross-corpus.py",
     "rejudge:cross-corpus-v2": "python3 runners/re-judge-cross-corpus.py --reports-root reports/id-rag-parity-v2",
+    "setup:codex-pilot": "npm ci --prefix runners/codex-pilot/deps --ignore-scripts",
+    "bench:codex-pilot": "tsx runners/codex-pilot/run.ts",
+    "test:codex-pilot": "tsx --test runners/codex-pilot/__tests__/*.test.ts",
     "bench:custom": "bash scripts/bench-custom.sh",
     "bench:compare": "ts-node --transpile-only scripts/compare-runs.ts",
     "test:smoke-custom": "bash scripts/bench-custom.sh --runner=recall --system=example-bm25 --fixture=paydash-api --model=mock --sessions=1 --output=/tmp/smoke-custom-recall"

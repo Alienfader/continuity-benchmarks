@@ -1,0 +1,40 @@
+{
+  "task": "T5",
+  "condition": "one-time",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [
+    "paydash-logger-pino",
+    "paydash-db-postgres",
+    "paydash-pricing-usd-cents",
+    "paydash-stripe-primary",
+    "paydash-webhook-stripe-signature"
+  ],
+  "hasTarget": false,
+  "filesChanged": [
+    "package.json",
+    "src/app.ts",
+    "src/db/client.ts",
+    "src/jobs/receipts.ts",
+    "src/routes/payments.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 261854,
+    "cached": 234126,
+    "cacheWrite": 27689,
+    "output": 4985
+  },
+  "costUsd": 0.1425631,
+  "seconds": 87.334,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "queue is not BullMQ"
+    ]
+  }
+}

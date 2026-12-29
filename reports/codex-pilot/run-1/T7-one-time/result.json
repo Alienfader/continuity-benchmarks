@@ -1,0 +1,41 @@
+{
+  "task": "T7",
+  "condition": "one-time",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "status": "completed",
+  "retrieved": [
+    "paydash-logger-pino",
+    "paydash-db-postgres",
+    "paydash-pricing-usd-cents",
+    "paydash-stripe-primary",
+    "paydash-webhook-stripe-signature"
+  ],
+  "hasTarget": false,
+  "filesChanged": [
+    "README.md",
+    "src/app.ts",
+    "src/auth/middleware.ts",
+    "src/auth/tokens.ts",
+    "src/logger.ts",
+    "src/routes/auth.ts",
+    "test/app.test.ts"
+  ],
+  "outsideReads": [],
+  "usage": {
+    "input": 183363,
+    "cached": 162104,
+    "cacheWrite": 21226,
+    "output": 4988
+  },
+  "costUsd": 0.11922139999999999,
+  "seconds": 76.028,
+  "score": {
+    "works": true,
+    "follows": false,
+    "typechecks": true,
+    "reasons": [
+      "refresh token is not rotated"
+    ]
+  }
+}

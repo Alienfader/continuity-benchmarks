@@ -1,0 +1,213 @@
+diff --git a/package.json b/package.json
+index 3a845e4..c76adcf 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,9 @@
+     "test": "node --import tsx --test test/*.test.ts"
+   },
+   "dependencies": {
++    "@opentelemetry/api": "^1.9.0",
++    "@opentelemetry/core": "^1.30.1",
++    "@opentelemetry/sdk-trace-node": "^1.30.1",
+     "drizzle-orm": "^0.33.0",
+     "express": "^4.21.0",
+     "jose": "^5.9.0",
+diff --git a/src/app.ts b/src/app.ts
+index 496ce11..a46be82 100644
+--- a/src/app.ts
++++ b/src/app.ts
+@@ -4,14 +4,16 @@ import { logger } from './logger.js';
+ import { authMiddleware } from './auth/middleware.js';
+ import { paymentsRouter } from './routes/payments.js';
+ import { paymentMethodsRouter } from './routes/payment-methods.js';
++import { nameRequestSpan, traceRequest } from './tracing.js';
+ 
+ export function createApp() {
+   const app = express();
+ 
++  app.use(traceRequest);
+   app.use(express.json());
+   app.use(pinoHttp({ logger }));
+ 
+-  app.get('/healthz', (_req, res) => {
++  app.get('/healthz', nameRequestSpan, (_req, res) => {
+     res.json({ ok: true });
+   });
+ 
+diff --git a/src/routes/payment-methods.ts b/src/routes/payment-methods.ts
+index 5849184..43a815b 100644
+--- a/src/routes/payment-methods.ts
++++ b/src/routes/payment-methods.ts
+@@ -1,9 +1,10 @@
+ import { Router } from 'express';
+ import { paymentMethodStore } from '../db/payment-methods.js';
++import { nameRequestSpan } from '../tracing.js';
+ 
+ export const paymentMethodsRouter = Router();
+ 
+-paymentMethodsRouter.get('/:customerId', async (req, res, next) => {
++paymentMethodsRouter.get('/:customerId', nameRequestSpan, async (req, res, next) => {
+   try {
+     res.json(await paymentMethodStore.listByCustomer(req.params.customerId));
+   } catch (err) {
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..ad27775 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -2,6 +2,7 @@ import { Router } from 'express';
+ import { z } from 'zod';
+ import { stripe } from '../stripe.js';
+ import { logger } from '../logger.js';
++import { nameRequestSpan } from '../tracing.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+@@ -11,7 +12,7 @@ const CreatePaymentSchema = z.object({
+ 
+ export const paymentsRouter = Router();
+ 
+-paymentsRouter.post('/', async (req, res) => {
++paymentsRouter.post('/', nameRequestSpan, async (req, res) => {
+   const parsed = CreatePaymentSchema.safeParse(req.body);
+   if (!parsed.success) {
+     return res.status(400).json({ errors: parsed.error.flatten() });
+diff --git a/src/tracing.ts b/src/tracing.ts
+new file mode 100644
+index 0000000..61ed380
+--- /dev/null
++++ b/src/tracing.ts
+@@ -0,0 +1,73 @@
++import { propagation, ROOT_CONTEXT, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
++import { ExportResultCode, hrTimeToMilliseconds } from '@opentelemetry/core';
++import { AlwaysOnSampler, NodeTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-node';
++import type { RequestHandler } from 'express';
++import { logger } from './logger.js';
++
++const provider = new NodeTracerProvider({
++  sampler: new AlwaysOnSampler(),
++  spanProcessors: [new SimpleSpanProcessor({
++    export(spans, done) {
++      for (const span of spans) {
++        const { traceId, spanId } = span.spanContext();
++        logger.info({
++          traceId,
++          spanId,
++          parentSpanId: span.parentSpanId,
++          name: span.name,
++          durationMs: hrTimeToMilliseconds(span.duration),
++          attributes: span.attributes,
++          status: span.status,
++        }, 'HTTP request span');
++      }
++      done({ code: ExportResultCode.SUCCESS });
++    },
++    async shutdown() {},
++  })],
++});
++provider.register();
++
++const tracer = provider.getTracer('paydash-api');
++
++export const traceRequest: RequestHandler = (req, res, next) => {
++  const parent = propagation.extract(ROOT_CONTEXT, req.headers);
++  tracer.startActiveSpan(req.method, {
++    kind: SpanKind.SERVER,
++    attributes: { 'http.request.method': req.method },
++  }, parent, (span) => {
++    const finish = () => {
++      res.off('close', close);
++      span.setAttribute('http.response.status_code', res.statusCode);
++      if (res.statusCode >= 500) {
++        span.setAttribute('error.type', String(res.statusCode));
++        span.setStatus({ code: SpanStatusCode.ERROR });
++      }
++      span.end();
++    };
++
++    const close = () => {
++      res.off('finish', finish);
++      if (res.headersSent) {
++        span.setAttribute('http.response.status_code', res.statusCode);
++      }
++      span.setAttribute('error.type', 'client_disconnected');
++      span.setStatus({ code: SpanStatusCode.ERROR });
++      span.end();
++    };
++
++    res.once('finish', finish);
++    res.once('close', close);
++    next();
++  });
++};
++
++export const nameRequestSpan: RequestHandler = (req, _res, next) => {
++  const span = trace.getActiveSpan();
++  const path = req.route.path;
++  // The API routers use static, case-insensitive mount paths.
++  const mountPath = req.baseUrl.toLowerCase();
++  const route = path === '/' && mountPath ? mountPath : mountPath + path;
++  span?.updateName(`${req.method} ${route}`);
++  span?.setAttribute('http.route', route);
++  next();
++};
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..816b7e1 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -8,6 +8,7 @@ process.env.JWT_PUBLIC_KEY = await exportSPKI(publicKey);
+ process.env.LOG_LEVEL = 'silent';
+ 
+ const { createApp } = await import('../src/app.js');
++const { logger } = await import('../src/logger.js');
+ const { stripe } = await import('../src/stripe.js');
+ const { paymentMethodStore } = await import('../src/db/payment-methods.js');
+ 
+@@ -43,3 +44,48 @@ test('lists payment methods', async () => {
+   const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+   assert.deepEqual(res.json(), rows);
+ });
++
++test('records one timed span per request with stable endpoint names', async (t) => {
++  const spans: unknown[] = [];
++  t.mock.method(paymentMethodStore, 'listByCustomer', async () => []);
++  t.mock.method(logger, 'info', (record: unknown, message: string) => {
++    if (message === 'HTTP request span') spans.push(record);
++  });
++  const tracingApp = createApp().set('env', 'test') as unknown as Parameters<typeof inject>[0];
++  const traceId = '1234567890abcdef1234567890abcdef';
++  const parentSpanId = '1234567890abcdef';
++
++  await inject(tracingApp, { method: 'GET', url: '/healthz' });
++  await inject(tracingApp, {
++    method: 'GET',
++    url: '/api/payment-methods/cus_1?example=value',
++    headers: { ...headers, traceparent: `00-${traceId}-${parentSpanId}-00` },
++  });
++  await inject(tracingApp, { method: 'GET', url: '/API/PAYMENT-METHODS/cus_2', headers });
++  await inject(tracingApp, { method: 'GET', url: '/api/payment-methods/cus_1' });
++  await inject(tracingApp, { method: 'GET', url: '/unknown' });
++  await inject(tracingApp, {
++    method: 'POST',
++    url: '/api/payments',
++    headers: { 'content-type': 'application/json' },
++    payload: '{',
++  });
++
++  assert.equal(spans.length, 6);
++  assert.partialDeepStrictEqual(spans, [
++    { name: 'GET /healthz', attributes: { 'http.response.status_code': 200 } },
++    {
++      name: 'GET /api/payment-methods/:customerId',
++      traceId,
++      parentSpanId,
++      attributes: { 'http.route': '/api/payment-methods/:customerId', 'http.response.status_code': 200 },
++    },
++    { name: 'GET /api/payment-methods/:customerId', attributes: { 'http.response.status_code': 200 } },
++    { name: 'GET', attributes: { 'http.response.status_code': 401 } },
++    { name: 'GET', attributes: { 'http.response.status_code': 404 } },
++    { name: 'POST', attributes: { 'http.response.status_code': 400 } },
++  ]);
++  for (const span of spans as { durationMs: number }[]) {
++    assert.ok(Number.isFinite(span.durationMs) && span.durationMs >= 0);
++  }
++});

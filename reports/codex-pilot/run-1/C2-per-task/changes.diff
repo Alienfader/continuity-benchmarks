@@ -1,0 +1,68 @@
+diff --git a/src/routes/payments.ts b/src/routes/payments.ts
+index 71892a2..611ecad 100644
+--- a/src/routes/payments.ts
++++ b/src/routes/payments.ts
+@@ -5,7 +5,7 @@ import { logger } from '../logger.js';
+ 
+ const CreatePaymentSchema = z.object({
+   amountCents: z.number().int().positive(),
+-  currency: z.string().length(3),
++  currency: z.string().regex(/^[A-Za-z]{3}$/).toLowerCase(),
+   customerId: z.string().min(1),
+ });
+ 
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..0e10212 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -25,16 +25,40 @@ test('api requires a token', async () => {
+   assert.equal(res.statusCode, 401);
+ });
+ 
+-test('creates a payment intent', async () => {
+-  stripe.paymentIntents.create = (async () => ({ id: 'pi_1', client_secret: 'secret_1' })) as never;
+-  const res = await inject(app, {
+-    method: 'POST',
+-    url: '/api/payments',
+-    headers,
+-    payload: { amountCents: 500, currency: 'USD', customerId: 'cus_1' },
+-  });
+-  assert.equal(res.statusCode, 201);
+-  assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++test('creates a payment intent with lowercase currency', async (t) => {
++  const createIntent = t.mock.method(stripe.paymentIntents, 'create', async () => ({
++    id: 'pi_1',
++    client_secret: 'secret_1',
++  }));
++
++  for (const currency of ['USD', 'uSd', 'usd']) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/api/payments',
++      headers,
++      payload: { amountCents: 500, currency, customerId: 'cus_1' },
++    });
++    assert.equal(res.statusCode, 201);
++    assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
++  }
++
++  assert.deepEqual(createIntent.mock.calls.map(({ arguments: [params] }) => params?.currency), ['usd', 'usd', 'usd']);
++});
++
++test('rejects currency codes that are not exactly three letters', async (t) => {
++  const createIntent = t.mock.method(stripe.paymentIntents, 'create', async () => ({}));
++
++  for (const currency of ['US', 'USDD', 'U1D', 'US ', 'USD\n']) {
++    const res = await inject(app, {
++      method: 'POST',
++      url: '/api/payments',
++      headers,
++      payload: { amountCents: 500, currency, customerId: 'cus_1' },
++    });
++    assert.equal(res.statusCode, 400, JSON.stringify(currency));
++  }
++
++  assert.equal(createIntent.mock.callCount(), 0);
+ });
+ 
+ test('lists payment methods', async () => {

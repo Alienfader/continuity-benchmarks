@@ -1,0 +1,86 @@
+diff --git a/src/routes/payment-methods.ts b/src/routes/payment-methods.ts
+index 5849184..82e2685 100644
+--- a/src/routes/payment-methods.ts
++++ b/src/routes/payment-methods.ts
+@@ -1,11 +1,49 @@
+ import { Router } from 'express';
+-import { paymentMethodStore } from '../db/payment-methods.js';
++import { paymentMethodStore, type PaymentMethod } from '../db/payment-methods.js';
++
++const CACHE_TTL_MS = 30_000;
++const CACHE_MAX_CUSTOMERS = 1_000;
++
++type CacheEntry = {
++  lookup: Promise<PaymentMethod[]>;
++  expiresAt: number;
++};
++
++const paymentMethodsCache = new Map<string, CacheEntry>();
++
++function listCachedPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
++  const cached = paymentMethodsCache.get(customerId);
++  if (cached && cached.expiresAt > performance.now()) {
++    return cached.lookup;
++  }
++
++  paymentMethodsCache.delete(customerId);
++  if (paymentMethodsCache.size >= CACHE_MAX_CUSTOMERS) {
++    const oldest = paymentMethodsCache.keys().next();
++    if (!oldest.done) paymentMethodsCache.delete(oldest.value);
++  }
++
++  const entry: CacheEntry = {
++    expiresAt: Infinity,
++    lookup: paymentMethodStore.listByCustomer(customerId).then((rows) => {
++      entry.expiresAt = performance.now() + CACHE_TTL_MS;
++      return rows;
++    }).catch((err) => {
++      if (paymentMethodsCache.get(customerId) === entry) {
++        paymentMethodsCache.delete(customerId);
++      }
++      throw err;
++    }),
++  };
++  paymentMethodsCache.set(customerId, entry);
++  return entry.lookup;
++}
+ 
+ export const paymentMethodsRouter = Router();
+ 
+ paymentMethodsRouter.get('/:customerId', async (req, res, next) => {
+   try {
+-    res.json(await paymentMethodStore.listByCustomer(req.params.customerId));
++    res.json(await listCachedPaymentMethods(req.params.customerId));
+   } catch (err) {
+     next(err);
+   }
+diff --git a/test/app.test.ts b/test/app.test.ts
+index 3f57731..53a45c2 100644
+--- a/test/app.test.ts
++++ b/test/app.test.ts
+@@ -37,9 +37,21 @@ test('creates a payment intent', async () => {
+   assert.deepEqual(res.json(), { clientSecret: 'secret_1' });
+ });
+ 
+-test('lists payment methods', async () => {
++test('caches payment method lists by customer', async (t) => {
+   const rows = [{ id: 'pm_1', customerId: 'cus_1', brand: 'visa', last4: '4242' }];
+-  paymentMethodStore.listByCustomer = async () => rows;
+-  const res = await inject(app, { method: 'GET', url: '/api/payment-methods/cus_1', headers });
+-  assert.deepEqual(res.json(), rows);
++  const lookup = t.mock.method(paymentMethodStore, 'listByCustomer', async (customerId: string) =>
++    customerId === 'cus_1' ? rows : [],
++  );
++
++  for (const [customerId, expected] of [['cus_1', rows], ['cus_2', []]] as const) {
++    const options = { method: 'GET', url: `/api/payment-methods/${customerId}`, headers } as const;
++    const first = await inject(app, options);
++    const repeated = await inject(app, options);
++    assert.equal(first.statusCode, 200);
++    assert.equal(repeated.statusCode, 200);
++    assert.deepEqual(first.json(), expected);
++    assert.deepEqual(repeated.json(), expected);
++  }
++
++  assert.deepEqual(lookup.mock.calls.map((call) => call.arguments), [['cus_1'], ['cus_2']]);
+ });
