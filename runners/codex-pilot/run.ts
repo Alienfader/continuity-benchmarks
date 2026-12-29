@@ -13,12 +13,13 @@ import { buildContext, buildPrompt, CONDITIONS, type PilotCondition } from './co
 import { DEPS, exec, FIXTURE, scoreWorkspace, type Score } from './score';
 import { TASKS, type PilotTask } from './tasks';
 
-/** USD per million tokens, from OpenAI's price list. The cached rate is an assumption (10% of input). */
-export const PRICES: Record<string, { input: number; cached: number; output: number }> = {
-  'gpt-6.2-sol': { input: 2, cached: 0.2, output: 10 },
-  'gpt-6.3-astra': { input: 8, cached: 0.8, output: 40 },
+/** USD per million tokens, short context, 30-minute cache writes. developers.openai.com model pages, read 2026-12-28. */
+export const PRICES: Record<string, { input: number; cached: number; cacheWrite: number; output: number }> = {
+  'gpt-6.2-sol': { input: 2, cached: 0.1, cacheWrite: 2.5, output: 10 },
+  'gpt-6.3-astra': { input: 8, cached: 0.4, cacheWrite: 10, output: 40 },
 };
-export interface Usage { input: number; cached: number; output: number }
+/** `input` is the total; `cached` and `cacheWrite` are parts of it. */
+export interface Usage { input: number; cached: number; cacheWrite: number; output: number }
 export interface RunOptions { codex: string; model: string; effort: string; outDir: string; timeoutMs: number; apiKey: string }
 export interface RunRecord {
   task: string; condition: PilotCondition; model: string; effort: string;
@@ -29,7 +30,7 @@ export interface RunRecord {
 
 export function costOf(u: Usage, model: string): number | null {
   const p = PRICES[model];
-  return p ? ((u.input - u.cached) * p.input + u.cached * p.cached + u.output * p.output) / 1e6 : null;
+  return p ? ((u.input - u.cached - u.cacheWrite) * p.input + u.cached * p.cached + u.cacheWrite * p.cacheWrite + u.output * p.output) / 1e6 : null;
 }
 
 /** Usage is cumulative within a turn event; a session may contain several turns. */
@@ -38,8 +39,8 @@ export function parseEvents(jsonl: string): { usage: Usage | null; error?: strin
   for (const line of jsonl.split('\n')) {
     let e: any; try { e = JSON.parse(line); } catch { continue; }
     if (e?.type === 'turn.completed' && e.usage) {
-      usage ??= { input: 0, cached: 0, output: 0 };
-      usage.input += e.usage.input_tokens ?? 0; usage.cached += e.usage.cached_input_tokens ?? 0; usage.output += e.usage.output_tokens ?? 0;
+      usage ??= { input: 0, cached: 0, cacheWrite: 0, output: 0 };
+      usage.input += e.usage.input_tokens ?? 0; usage.cached += e.usage.cached_input_tokens ?? 0; usage.cacheWrite += e.usage.cache_write_input_tokens ?? 0; usage.output += e.usage.output_tokens ?? 0;
     }
     if (e?.type === 'turn.failed') error = e.error?.message ?? 'turn failed';
   }
@@ -76,7 +77,9 @@ export async function runOne(task: PilotTask, condition: PilotCondition, o: RunO
     if (!base) throw new Error('could not create the workspace repository');
 
     const args = ['exec', '--json', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--sandbox', 'workspace-write',
-      '--web-search', 'disabled', '--no-subagents', '-m', o.model, '--effort', o.effort, '-C', ws, '-'];
+      '--web-search', 'disabled', '--no-subagents',
+      // Without this, blocked commands can be approved automatically and rerun outside the sandbox.
+      '-c', 'approval_policy="never"', '-c', 'sandbox_workspace_write.network_access=false', '-m', o.model, '--effort', o.effort, '-C', ws, '-'];
     const env = { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR, LANG: 'en_US.UTF-8', HOME: home, CODEX_HOME: path.join(home, '.codex'), CODEX_API_KEY: o.apiKey };
     const p = await exec(o.codex, args, { cwd: ws, env, timeoutMs: o.timeoutMs, stdin: buildPrompt(condition, task) });
     const seconds = (Date.now() - start) / 1000;

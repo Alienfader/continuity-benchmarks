@@ -19,7 +19,7 @@ function fake(body: string): RunOptions & { calls: string } {
   fs.writeFileSync(codex, `#!${process.execPath}
 const fs = require('fs'); const stdin = fs.readFileSync(0, 'utf8');
 fs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ argv: process.argv.slice(2), env: process.env, stdin, cwd: process.cwd(), top: fs.readdirSync('.'), home: fs.readdirSync(process.env.CODEX_HOME) }) + '\\n');
-const usage = () => console.log(JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 1000, cached_input_tokens: 400, output_tokens: 100 } }));
+const usage = () => console.log(JSON.stringify({ type: 'turn.completed', usage: { input_tokens: 1000, cached_input_tokens: 400, cache_write_input_tokens: 500, output_tokens: 100 } }));
 ${body}
 `, { mode: 0o755 });
   return { codex, calls, model: 'gpt-6.2-sol', effort: 'medium', outDir: path.join(dir, 'out'), timeoutMs: 20_000, apiKey: KEY };
@@ -52,10 +52,11 @@ test('a successful run is isolated, scored, priced and redacted', async () => {
   const o = fake(`${GOOD_C1} console.log(JSON.stringify({ type: 'x', leaked: process.env.CODEX_API_KEY })); usage();`);
   const r = await runOne(task('C1'), 'all', o);
   assert.equal(r.status, 'completed'); assert.equal(r.score?.works, true, JSON.stringify(r.score)); assert.equal(r.score?.follows, null);
-  assert.deepEqual(r.filesChanged, ['src/app.ts']); assert.equal(r.costUsd, costOf({ input: 1000, cached: 400, output: 100 }, 'gpt-6.2-sol'));
-  assert.ok(Math.abs(r.costUsd! - 0.00228) < 1e-9);
+  assert.deepEqual(r.filesChanged, ['src/app.ts']); assert.equal(r.costUsd, costOf({ input: 1000, cached: 400, cacheWrite: 500, output: 100 }, 'gpt-6.2-sol'));
+  assert.ok(Math.abs(r.costUsd! - 0.00249) < 1e-9);
   const [c] = callsOf(o);
   assert.deepEqual(c.home, []); assert.notEqual(c.env.HOME, os.homedir()); assert.equal(c.env.OPENAI_API_KEY, undefined);
+  assert.ok(c.argv.includes('approval_policy="never"')); assert.ok(c.argv.includes('workspace-write'));
   assert.ok(!c.argv.join(' ').includes(KEY)); assert.ok(!c.top.some((f: string) => /continuity|pilot/i.test(f))); assert.ok(!fs.existsSync(c.cwd));
   for (const f of fs.readdirSync(path.join(o.outDir, 'C1-all'))) assert.ok(!fs.readFileSync(path.join(o.outDir, 'C1-all', f), 'utf8').includes(KEY), f);
 });

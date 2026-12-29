@@ -20,6 +20,7 @@
     "ioredis": "^5.4.0",
     "jose": "^5.9.0",
     "launchdarkly-node-server-sdk": "^7.0.4",
+    "light-my-request": "^6.8.4",
     "lru-cache": "^11.0.0",
     "pg-boss": "^10.0.0",
     "pino": "^9.5.0",
