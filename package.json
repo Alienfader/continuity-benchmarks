@@ -1,7 +1,7 @@
 {
   "name": "continuity-benchmarks",
   "version": "2.0.0",
-  "description": "Reproducible benchmarks for structured-knowledge-graph retrieval in long-horizon AI agents — v6.4/v7.5 walkback edition with v2 cross-corpus matrix + M2 timing ablation + n=1,620 inter-judge replication",
+  "description": "Reproducible benchmarks for structured-knowledge-graph retrieval in long-horizon AI agents — v6.4/v7.5 walkback edition with v2 cross-corpus matrix + n=1,620 inter-judge replication",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {

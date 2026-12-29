@@ -37,14 +37,16 @@
  *                                     pulls decisions linked to that path.
  *                                     For recall-over-time: per-question
  *                                     retrieval done FRESH at every session
- *                                     boundary (re-fires under noise drift).
+ *                                     boundary. BM25 is deterministic, so
+ *                                     this gives the same prompts as
+ *                                     perq-frontloaded.
  *
  * Pairwise contrasts a reviewer can read from a 4-condition recall run:
  *   - baseline → blanket           : effect of any retrieval
  *   - blanket → perq-frontloaded   : effect of better retrieval keying
  *                                    (timing held constant)
- *   - perq-frontloaded → in-loop   : effect of fresh re-retrieval / timing
- *                                    (retrieval data held constant)
+ *   - perq-frontloaded → in-loop   : none by design (identical prompts); any
+ *                                    difference is sampling noise
  *
  * For action-alignment (single-shot, no temporal dimension), the contrast
  * `continuity → continuity-in-loop` isolates the keying effect on action

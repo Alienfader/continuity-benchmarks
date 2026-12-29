@@ -6,7 +6,7 @@ Three benchmark runners that adapt the ID-RAG Parallel methodology of [Platnick 
 
 | Runner | Measures | Paper analog |
 |---|---|---|
-| [`recall-over-time.ts`](./recall-over-time.ts) | Cosine-sim recall across 7 sessions, 3 conditions | Identity recall |
+| [`recall-over-time.ts`](./recall-over-time.ts) | Cosine-sim recall over 7 repeated trials | Identity recall |
 | [`action-alignment.ts`](./action-alignment.ts) | LLM judge 1–10 on 30 proposed actions | Behavioral alignment |
 | [`convergence-time.ts`](./convergence-time.ts) | Steps / tokens / wall-clock for a 5-step refactor | Task convergence (not run for the v6.4 numbers) |
 | [`re-judge.py`](./re-judge.py) | Re-scores saved action-alignment runs with a second LLM judge | Inter-judge validation (§4.4) |
@@ -49,6 +49,7 @@ python3 runners/re-judge.py
 Pass one of these to `--model`:
 - `mock` — deterministic stub, no network (default; safe for CI)
 - `gpt-4o` / `gpt-4o-mini` — OpenAI via REST (needs `OPENAI_API_KEY`)
+- `gpt-6.2-sol` / `gpt-6.3-astra` — OpenAI Responses API (needs `OPENAI_API_KEY`; optional `OPENAI_REASONING_EFFORT`)
 - `qwen2.5-7b` — local Ollama (needs `ollama serve` + the model pulled). Too slow on M1 to fit the v6.4 time budget; use a hosted Qwen API for production runs.
 - `claude-sonnet-4-5` / `claude-sonnet-4-6` — Anthropic SDK (needs `ANTHROPIC_API_KEY`)
 
@@ -60,7 +61,7 @@ Every runner takes `--conditions <csv>` (default: all three). CLI flags are the 
 - `continuity` (Passive) — top-K decisions retrieved once at session start, prepended to the prompt; no retrieval tool exposed during the session
 - `continuity-in-loop` (In-Loop) — middleware injects matched decisions on every file-touching step, simulating `AutoRetrievalMiddleware`'s tool-call hook
 
-The Passive vs In-Loop distinction is **not** about retrieval quality (the two are statistically tied on single-prompt benchmarks) — it's about *when* retrieval fires. In-Loop wins specifically on multi-session recall where the agent would otherwise fail to query for relevant decisions. See `reports/id-rag-parity-summary.md` §3 for the full breakdown.
+In `recall-over-time.ts` every question is a separate call and retrieval is deterministic, so that runner cannot show whether the *timing* of retrieval matters. See `docs/methodology.md`.
 
 ## Reports
 
@@ -80,7 +81,7 @@ The tests do not depend on jest, do not require network access, and do not requi
 
 - **LLM abstraction is standalone.** The production `LLMProviderManager` is VS Code-bound. The benchmark clients talk to each provider directly so the runners work in plain Node.
 - **Retrieval is BM25-only inside the benchmark.** Keeps the benchmark transparent and independent of the MiniLM embedding cache. The production middleware uses BM25 + a file-name index fused via reciprocal rank fusion (RRF, k=60).
-- **Noise is deterministic.** Same `--seed` → same noise blocks → reproducible runs.
+- **Noise is generated but not used.** `recall-over-time.ts` never adds it to the prompt; see the limitations in `docs/methodology.md`.
 
 ## Full matrix
 

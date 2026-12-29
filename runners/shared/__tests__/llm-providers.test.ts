@@ -12,6 +12,8 @@ import {
   MockLLMClient,
   createLLMClient,
   OpenAIBenchmarkClient,
+  OpenAIResponsesClient,
+  REASONING_HEADROOM_TOKENS,
   AnthropicBenchmarkClient,
   OllamaBenchmarkClient,
 } from '../llm-providers';
@@ -90,4 +92,60 @@ test('createLLMClient(qwen2.5-7b) constructs OllamaBenchmarkClient', () => {
 test('createLLMClient(unknown) throws', () => {
   // @ts-expect-error — intentional bad input to verify exhaustiveness
   assert.throws(() => createLLMClient('not-a-model'));
+});
+
+async function withFetch(
+  reply: unknown,
+  fn: (sent: { url: string; body: Record<string, unknown> }) => Promise<void>,
+): Promise<void> {
+  const orig = globalThis.fetch;
+  const sent = { url: '', body: {} as Record<string, unknown> };
+  globalThis.fetch = (async (url: unknown, init: { body: string }) => {
+    sent.url = String(url);
+    sent.body = JSON.parse(init.body);
+    return new Response(JSON.stringify(reply), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    await fn(sent);
+  } finally {
+    globalThis.fetch = orig;
+  }
+}
+
+test('GPT-6 models use the Responses API and leave room for reasoning', async () => {
+  const reply = {
+    status: 'completed',
+    output: [
+      { type: 'reasoning' },
+      { type: 'message', content: [{ type: 'output_text', text: 'hello' }] },
+    ],
+    usage: { input_tokens: 7, output_tokens: 50 },
+  };
+  for (const model of ['gpt-6.2-sol', 'gpt-6.3-astra'] as const) {
+    await withFetch(reply, async (sent) => {
+      const c = createLLMClient(model, { apiKey: 'sk-test' });
+      assert.ok(c instanceof OpenAIResponsesClient);
+      const r = await c.complete('q', { systemPrompt: 's', maxTokens: 400, temperature: 0.3 });
+      assert.ok(sent.url.endsWith('/responses'));
+      assert.equal(sent.body.model, model);
+      assert.equal(sent.body.instructions, 's');
+      assert.equal(sent.body.max_output_tokens, 400 + REASONING_HEADROOM_TOKENS);
+      assert.ok(!('temperature' in sent.body));
+      assert.equal(r.text, 'hello');
+      assert.equal(r.inputTokens, 7);
+      assert.equal(r.outputTokens, 50);
+    });
+  }
+});
+
+test('GPT-6 client throws on a truncated response instead of scoring it', async () => {
+  const reply = {
+    status: 'incomplete',
+    incomplete_details: { reason: 'max_output_tokens' },
+    output: [{ type: 'message', content: [{ type: 'output_text', text: 'partial' }] }],
+  };
+  await withFetch(reply, async () => {
+    const c = createLLMClient('gpt-6.2-sol', { apiKey: 'sk-test' });
+    await assert.rejects(() => c.complete('q'), /max_output_tokens/);
+  });
 });

@@ -48,5 +48,5 @@ write paired-score JSON to `reports/id-rag-parity/`.
 python3 runners/experimental-gaps-analysis-v2.py
 ```
 Reads the v2 matrix outputs and emits paired Wilcoxon + Cohen's d for the M2
-timing ablation contrast plus reference contrasts. Writes
+contrast (identical prompts, so sampling noise only) plus reference contrasts. Writes
 `reports/id-rag-parity-v2/EXPERIMENTAL_GAPS_ANALYSIS_V2.md` and the JSON.
